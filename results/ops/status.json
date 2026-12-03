@@ -1,26 +1,9 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5,
-   "RUNNING": 1
+   "PENDING": 5
   },
   "ended_24h": [
-   {
-    "elapsed": "00:00:00",
-    "end": "2026-12-02T18:05:53",
-    "exit": "0:0",
-    "jobid": "65944323",
-    "name": "rerankfix",
-    "state": "CANCELLED"
-   },
-   {
-    "elapsed": "00:01:23",
-    "end": "2026-12-02T17:50:29",
-    "exit": "0:0",
-    "jobid": "65947435",
-    "name": "audit_lora",
-    "state": "COMPLETED"
-   },
    {
     "elapsed": "00:00:11",
     "end": "2026-12-03T13:00:02",
@@ -43,6 +26,14 @@
     "exit": "0:0",
     "jobid": "66068561",
     "name": "diag_queue",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:31:32",
+    "end": "2026-12-03T17:46:04",
+    "exit": "0:0",
+    "jobid": "66085016",
+    "name": "retrainfix",
     "state": "COMPLETED"
    }
   ],
@@ -82,10 +73,10 @@
     "jobid": "65949845",
     "name": "retrainfix",
     "nodes": "1",
-    "reason_or_nodelist": "(PartitionConfig)",
+    "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
-    "time_limit": "12:00:00"
+    "time_limit": "5:00:00"
    },
    {
     "elapsed": "0:00",
@@ -96,16 +87,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "4:00:00"
-   },
-   {
-    "elapsed": "31:17",
-    "jobid": "66085016",
-    "name": "retrainfix",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn0326",
-    "start": "2026-12-03T17:14:32",
-    "state": "RUNNING",
-    "time_limit": "30:00"
    }
   ]
  },
@@ -16628,5 +16609,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796316349.5557685
+ "updated": 1796320224.1734357
 }

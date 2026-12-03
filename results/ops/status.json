@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 3
+   "PENDING": 5,
+   "RUNNING": 1
   },
   "ended_24h": [
    {
@@ -51,10 +52,30 @@
     "jobid": "65937720",
     "name": "fact-wavedec",
     "nodes": "1",
-    "reason_or_nodelist": "(PartitionConfig)",
+    "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
-    "time_limit": "13:00:00"
+    "time_limit": "4:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "66086583",
+    "name": "fact-wavedec",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "3:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "66086582",
+    "name": "fact-wavedec",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "4:00:00"
    },
    {
     "elapsed": "0:00",
@@ -62,7 +83,7 @@
     "name": "retrainfix",
     "nodes": "1",
     "reason_or_nodelist": "(PartitionConfig)",
-    "start": "2026-12-03T16:40:44",
+    "start": "N/A",
     "state": "PENDING",
     "time_limit": "12:00:00"
    },
@@ -75,6 +96,16 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "4:00:00"
+   },
+   {
+    "elapsed": "31:17",
+    "jobid": "66085016",
+    "name": "retrainfix",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn0326",
+    "start": "2026-12-03T17:14:32",
+    "state": "RUNNING",
+    "time_limit": "30:00"
    }
   ]
  },
@@ -16597,5 +16628,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796312445.7331088
+ "updated": 1796316349.5557685
 }

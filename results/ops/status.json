@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 3,
-   "RUNNING": 1
+   "PENDING": 3
   },
   "ended_24h": [
    {
@@ -27,6 +26,14 @@
     "exit": "0:0",
     "jobid": "66172075",
     "name": "diag_paths",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:46:42",
+    "end": "2026-12-05T06:36:04",
+    "exit": "0:0",
+    "jobid": "66271375",
+    "name": "evalfix",
     "state": "COMPLETED"
    }
   ],
@@ -56,20 +63,10 @@
     "jobid": "66271377",
     "name": "evalfix",
     "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
+    "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:15:00"
-   },
-   {
-    "elapsed": "37:07",
-    "jobid": "66271375",
-    "name": "evalfix",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn2929",
-    "start": "2026-12-05T05:49:22",
-    "state": "RUNNING",
-    "time_limit": "1:15:00"
    }
   ]
  },
@@ -16592,5 +16589,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796448389.9239533
+ "updated": 1796452093.9120855
 }

@@ -1,17 +1,9 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 3
+   "PENDING": 7
   },
   "ended_24h": [
-   {
-    "elapsed": "04:03:25",
-    "end": "2026-12-04T08:41:43",
-    "exit": "0:0",
-    "jobid": "65937720",
-    "name": "fact-wavedec",
-    "state": "TIMEOUT"
-   },
    {
     "elapsed": "04:37:49",
     "end": "2026-12-05T05:45:34",
@@ -35,6 +27,54 @@
     "jobid": "66271375",
     "name": "evalfix",
     "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:05:09",
+    "end": "2026-12-05T08:46:21",
+    "exit": "0:0",
+    "jobid": "66290198",
+    "name": "diag_paths",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:03:38",
+    "end": "2026-12-05T09:00:07",
+    "exit": "0:0",
+    "jobid": "66291065",
+    "name": "diag_paths",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:00:00",
+    "end": "2026-12-05T08:56:32",
+    "exit": "0:0",
+    "jobid": "66291067",
+    "name": "rerankfix",
+    "state": "CANCELLED"
+   },
+   {
+    "elapsed": "00:00:00",
+    "end": "2026-12-05T08:56:32",
+    "exit": "0:0",
+    "jobid": "66291068",
+    "name": "rerankfix",
+    "state": "CANCELLED"
+   },
+   {
+    "elapsed": "00:00:00",
+    "end": "2026-12-05T09:22:17",
+    "exit": "0:0",
+    "jobid": "66291070",
+    "name": "rerankfix",
+    "state": "CANCELLED"
+   },
+   {
+    "elapsed": "00:08:25",
+    "end": "2026-12-05T09:10:29",
+    "exit": "1:0",
+    "jobid": "66291071",
+    "name": "rerankfix",
+    "state": "FAILED"
    }
   ],
   "squeue": [
@@ -67,6 +107,46 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:15:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "66293248",
+    "name": "rerankfix",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "66293250",
+    "name": "rerankfix",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:15:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "66293247",
+    "name": "rerankfix",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "2:30:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "66293249",
+    "name": "rerankfix",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "4:00:00"
    }
   ]
  },
@@ -16589,5 +16669,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796455839.4397714
+ "updated": 1796459609.4937367
 }

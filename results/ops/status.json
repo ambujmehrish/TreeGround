@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 3,
+   "PENDING": 4,
    "RUNNING": 1
   },
   "ended_24h": [
@@ -29,7 +29,7 @@
     "name": "fact-wavedec",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2026-12-05T05:24:53",
     "state": "PENDING",
     "time_limit": "4:00:00"
    },
@@ -45,16 +45,26 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "65949846",
+    "jobid": "66271375",
     "name": "evalfix",
     "nodes": "1",
     "reason_or_nodelist": "(Dependency)",
     "start": "N/A",
     "state": "PENDING",
-    "time_limit": "4:00:00"
+    "time_limit": "1:15:00"
    },
    {
-    "elapsed": "3:14:57",
+    "elapsed": "0:00",
+    "jobid": "66271377",
+    "name": "evalfix",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "2:15:00"
+   },
+   {
+    "elapsed": "4:17:08",
     "jobid": "65949845",
     "name": "retrainfix",
     "nodes": "1",
@@ -16584,5 +16594,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796440962.7840054
+ "updated": 1796444693.7795033
 }

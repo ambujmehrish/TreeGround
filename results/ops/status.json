@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 7
+   "PENDING": 4
   },
   "ended_24h": [
    {
@@ -75,6 +75,14 @@
     "jobid": "66291071",
     "name": "rerankfix",
     "state": "FAILED"
+   },
+   {
+    "elapsed": "00:08:29",
+    "end": "2026-12-05T11:57:20",
+    "exit": "1:0",
+    "jobid": "66293248",
+    "name": "rerankfix",
+    "state": "FAILED"
    }
   ],
   "squeue": [
@@ -84,7 +92,7 @@
     "name": "fact-wavedec",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2026-12-05T12:40:55",
     "state": "PENDING",
     "time_limit": "4:00:00"
    },
@@ -104,19 +112,9 @@
     "name": "evalfix",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2026-12-05T12:40:55",
     "state": "PENDING",
     "time_limit": "2:15:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "66293248",
-    "name": "rerankfix",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:00:00"
    },
    {
     "elapsed": "0:00",
@@ -124,29 +122,9 @@
     "name": "rerankfix",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2026-12-05T12:40:55",
     "state": "PENDING",
     "time_limit": "2:30:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "66293250",
-    "name": "rerankfix",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:15:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "66293249",
-    "name": "rerankfix",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "4:00:00"
    }
   ]
  },
@@ -16669,5 +16647,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796467083.1532538
+ "updated": 1796470855.6743088
 }

@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 6,
+   "PENDING": 4,
    "RUNNING": 2
   },
   "ended_24h": [
@@ -102,6 +102,14 @@
     "state": "COMPLETED"
    },
    {
+    "elapsed": "00:17:14",
+    "end": "2026-12-06T07:36:13",
+    "exit": "0:0",
+    "jobid": "66401986",
+    "name": "evalfix",
+    "state": "COMPLETED"
+   },
+   {
     "elapsed": "00:20:47",
     "end": "2026-12-06T06:51:30",
     "exit": "0:0",
@@ -138,6 +146,14 @@
     "end": "2026-12-06T07:15:05",
     "exit": "0:0",
     "jobid": "66402608",
+    "name": "rerankfix",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:53:15",
+    "end": "2026-12-06T08:08:59",
+    "exit": "0:0",
+    "jobid": "66402609",
     "name": "rerankfix",
     "state": "COMPLETED"
    }
@@ -184,44 +200,24 @@
     "time_limit": "1:15:00"
    },
    {
-    "elapsed": "0:00",
-    "jobid": "66402610",
-    "name": "rerankfix",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:15:00"
-   },
-   {
-    "elapsed": "0:00",
+    "elapsed": "46:03",
     "jobid": "66401987",
     "name": "evalfix",
     "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
+    "reason_or_nodelist": "lrdn2058",
+    "start": "2026-12-06T07:43:15",
+    "state": "RUNNING",
     "time_limit": "1:45:00"
    },
    {
-    "elapsed": "11:10",
-    "jobid": "66402609",
+    "elapsed": "18:43",
+    "jobid": "66402610",
     "name": "rerankfix",
     "nodes": "1",
-    "reason_or_nodelist": "lrdn2952",
-    "start": "2026-12-06T07:15:44",
+    "reason_or_nodelist": "lrdn2279",
+    "start": "2026-12-06T08:10:35",
     "state": "RUNNING",
     "time_limit": "1:15:00"
-   },
-   {
-    "elapsed": "7:55",
-    "jobid": "66401986",
-    "name": "evalfix",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn2602",
-    "start": "2026-12-06T07:18:59",
-    "state": "RUNNING",
-    "time_limit": "1:00:00"
    }
   ]
  },
@@ -16744,5 +16740,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796538415.0944312
+ "updated": 1796542158.4545217
 }

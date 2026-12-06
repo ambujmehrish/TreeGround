@@ -1,17 +1,9 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5
+   "PENDING": 7
   },
   "ended_24h": [
-   {
-    "elapsed": "04:37:49",
-    "end": "2026-12-05T05:45:34",
-    "exit": "0:0",
-    "jobid": "65949845",
-    "name": "retrainfix",
-    "state": "COMPLETED"
-   },
    {
     "elapsed": "00:00:04",
     "end": "2026-12-05T22:17:47",
@@ -27,6 +19,14 @@
     "jobid": "66271375",
     "name": "evalfix",
     "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:00:00",
+    "end": "2026-12-06T06:18:20",
+    "exit": "0:0",
+    "jobid": "66271377",
+    "name": "evalfix",
+    "state": "CANCELLED"
    },
    {
     "elapsed": "00:05:09",
@@ -96,16 +96,6 @@
   "squeue": [
    {
     "elapsed": "0:00",
-    "jobid": "66271377",
-    "name": "evalfix",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "2:15:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "66086583",
     "name": "fact-wavedec",
     "nodes": "1",
@@ -126,6 +116,16 @@
    },
    {
     "elapsed": "0:00",
+    "jobid": "66401986",
+    "name": "evalfix",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "0:00",
     "jobid": "66319442",
     "name": "rerankfix",
     "nodes": "1",
@@ -133,6 +133,26 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:15:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "66401985",
+    "name": "evalfix",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:15:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "66401987",
+    "name": "evalfix",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:45:00"
    },
    {
     "elapsed": "0:00",
@@ -16665,5 +16685,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796531016.4757583
+ "updated": 1796534715.4218476
 }

@@ -1,14 +1,20 @@
 {
  "cluster": {
-  "counts": {
-   "PENDING": 1
-  },
+  "counts": {},
   "ended_24h": [
    {
     "elapsed": "00:00:04",
     "end": "2026-12-05T22:17:47",
     "exit": "1:0",
     "jobid": "66086582",
+    "name": "fact-wavedec",
+    "state": "FAILED"
+   },
+   {
+    "elapsed": "00:00:04",
+    "end": "2026-12-06T18:52:56",
+    "exit": "1:0",
+    "jobid": "66086583",
     "name": "fact-wavedec",
     "state": "FAILED"
    },
@@ -133,18 +139,7 @@
     "state": "COMPLETED"
    }
   ],
-  "squeue": [
-   {
-    "elapsed": "0:00",
-    "jobid": "66086583",
-    "name": "fact-wavedec",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "3:00:00"
-   }
-  ]
+  "squeue": []
  },
  "queue": [
   "2026-10-24-coco-edit-f-gedit",
@@ -16665,5 +16660,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796576286.1927826
+ "updated": 1796580091.3125935
 }

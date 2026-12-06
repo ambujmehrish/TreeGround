@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 7
+   "PENDING": 6,
+   "RUNNING": 2
   },
   "ended_24h": [
    {
@@ -11,14 +12,6 @@
     "jobid": "66086582",
     "name": "fact-wavedec",
     "state": "FAILED"
-   },
-   {
-    "elapsed": "00:46:42",
-    "end": "2026-12-05T06:36:04",
-    "exit": "0:0",
-    "jobid": "66271375",
-    "name": "evalfix",
-    "state": "COMPLETED"
    },
    {
     "elapsed": "00:00:00",
@@ -77,6 +70,14 @@
     "state": "FAILED"
    },
    {
+    "elapsed": "00:00:00",
+    "end": "2026-12-06T06:28:39",
+    "exit": "0:0",
+    "jobid": "66293247",
+    "name": "rerankfix",
+    "state": "CANCELLED"
+   },
+   {
     "elapsed": "00:08:29",
     "end": "2026-12-05T11:57:20",
     "exit": "1:0",
@@ -89,6 +90,54 @@
     "end": "2026-12-05T13:17:32",
     "exit": "0:0",
     "jobid": "66310745",
+    "name": "rerankfix",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:32:29",
+    "end": "2026-12-06T07:18:22",
+    "exit": "0:0",
+    "jobid": "66401985",
+    "name": "evalfix",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:20:47",
+    "end": "2026-12-06T06:51:30",
+    "exit": "0:0",
+    "jobid": "66402604",
+    "name": "rerankfix",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:20:47",
+    "end": "2026-12-06T06:52:09",
+    "exit": "0:0",
+    "jobid": "66402605",
+    "name": "rerankfix",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:20:40",
+    "end": "2026-12-06T07:11:47",
+    "exit": "0:0",
+    "jobid": "66402606",
+    "name": "rerankfix",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:20:52",
+    "end": "2026-12-06T07:12:37",
+    "exit": "0:0",
+    "jobid": "66402607",
+    "name": "rerankfix",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:01:47",
+    "end": "2026-12-06T07:15:05",
+    "exit": "0:0",
+    "jobid": "66402608",
     "name": "rerankfix",
     "state": "COMPLETED"
    }
@@ -106,27 +155,7 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "66293247",
-    "name": "rerankfix",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "2:30:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "66401986",
-    "name": "evalfix",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "66319442",
+    "jobid": "66402613",
     "name": "rerankfix",
     "nodes": "1",
     "reason_or_nodelist": "(Dependency)",
@@ -136,10 +165,30 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "66401985",
-    "name": "evalfix",
+    "jobid": "66402612",
+    "name": "rerankfix",
     "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:15:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "66402611",
+    "name": "rerankfix",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:15:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "66402610",
+    "name": "rerankfix",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:15:00"
@@ -155,14 +204,24 @@
     "time_limit": "1:45:00"
    },
    {
-    "elapsed": "0:00",
-    "jobid": "66319441",
+    "elapsed": "11:10",
+    "jobid": "66402609",
     "name": "rerankfix",
     "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "3:15:00"
+    "reason_or_nodelist": "lrdn2952",
+    "start": "2026-12-06T07:15:44",
+    "state": "RUNNING",
+    "time_limit": "1:15:00"
+   },
+   {
+    "elapsed": "7:55",
+    "jobid": "66401986",
+    "name": "evalfix",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn2602",
+    "start": "2026-12-06T07:18:59",
+    "state": "RUNNING",
+    "time_limit": "1:00:00"
    }
   ]
  },
@@ -16685,5 +16744,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796534715.4218476
+ "updated": 1796538415.0944312
 }

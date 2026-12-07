@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 1,
-   "RUNNING": 2
+   "PENDING": 1
   },
   "ended_24h": [
    {
@@ -134,6 +133,22 @@
     "state": "COMPLETED"
    },
    {
+    "elapsed": "00:49:56",
+    "end": "2026-12-07T17:10:44",
+    "exit": "0:0",
+    "jobid": "66597113",
+    "name": "ablev",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:49:44",
+    "end": "2026-12-07T17:14:13",
+    "exit": "0:0",
+    "jobid": "66597115",
+    "name": "ablev",
+    "state": "COMPLETED"
+   },
+   {
     "elapsed": "00:25:29",
     "end": "2026-12-07T16:51:19",
     "exit": "0:0",
@@ -148,30 +163,10 @@
     "jobid": "66569025",
     "name": "fact-wavedec",
     "nodes": "1",
-    "reason_or_nodelist": "(None)",
+    "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:00:00"
-   },
-   {
-    "elapsed": "46:37",
-    "jobid": "66597113",
-    "name": "ablev",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn3307",
-    "start": "2026-12-07T16:20:48",
-    "state": "RUNNING",
-    "time_limit": "1:15:00"
-   },
-   {
-    "elapsed": "42:56",
-    "jobid": "66597115",
-    "name": "ablev",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn2884",
-    "start": "2026-12-07T16:24:29",
-    "state": "RUNNING",
-    "time_limit": "1:15:00"
    }
   ]
  },
@@ -16694,5 +16689,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796659645.731959
+ "updated": 1796663453.0493228
 }

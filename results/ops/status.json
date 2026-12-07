@@ -1,6 +1,8 @@
 {
  "cluster": {
-  "counts": {},
+  "counts": {
+   "PENDING": 2
+  },
   "ended_24h": [
    {
     "elapsed": "00:00:04",
@@ -11,47 +13,52 @@
     "state": "FAILED"
    },
    {
-    "elapsed": "01:09:44",
-    "end": "2026-12-06T08:52:59",
-    "exit": "0:0",
-    "jobid": "66401987",
-    "name": "evalfix",
-    "state": "COMPLETED"
-   },
-   {
-    "elapsed": "00:27:42",
-    "end": "2026-12-06T08:38:17",
-    "exit": "0:0",
-    "jobid": "66402610",
-    "name": "rerankfix",
-    "state": "COMPLETED"
-   },
-   {
-    "elapsed": "00:00:40",
-    "end": "2026-12-06T08:49:45",
-    "exit": "0:0",
-    "jobid": "66402611",
-    "name": "rerankfix",
-    "state": "COMPLETED"
-   },
-   {
-    "elapsed": "00:00:41",
-    "end": "2026-12-06T08:53:57",
-    "exit": "0:0",
-    "jobid": "66402612",
-    "name": "rerankfix",
-    "state": "COMPLETED"
-   },
-   {
     "elapsed": "00:46:44",
     "end": "2026-12-06T10:21:43",
     "exit": "0:0",
     "jobid": "66402613",
     "name": "rerankfix",
     "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:23:28",
+    "end": "2026-12-07T09:33:55",
+    "exit": "0:0",
+    "jobid": "66569043",
+    "name": "diag_paths",
+    "state": "TIMEOUT"
+   },
+   {
+    "elapsed": "00:09:19",
+    "end": "2026-12-07T09:34:56",
+    "exit": "0:0",
+    "jobid": "66569878",
+    "name": "diag_paths",
+    "state": "COMPLETED"
    }
   ],
-  "squeue": []
+  "squeue": [
+   {
+    "elapsed": "0:00",
+    "jobid": "66569024",
+    "name": "fact-wavedec",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "4:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "66569025",
+    "name": "fact-wavedec",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "2:00:00"
+   }
+  ]
  },
  "queue": [
   "2026-10-24-coco-edit-f-gedit",
@@ -16572,5 +16579,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796628690.0878854
+ "updated": 1796632534.7010193
 }

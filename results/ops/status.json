@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 17
+   "PENDING": 16
   },
   "ended_24h": [
    {
@@ -11,6 +11,14 @@
     "jobid": "66569024",
     "name": "fact-wavedec",
     "state": "TIMEOUT"
+   },
+   {
+    "elapsed": "00:22:11",
+    "end": "2026-12-08T03:16:04",
+    "exit": "0:0",
+    "jobid": "66569025",
+    "name": "fact-wavedec",
+    "state": "COMPLETED"
    },
    {
     "elapsed": "00:23:28",
@@ -158,16 +166,6 @@
    }
   ],
   "squeue": [
-   {
-    "elapsed": "0:00",
-    "jobid": "66569025",
-    "name": "fact-wavedec",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "2:00:00"
-   },
    {
     "elapsed": "0:00",
     "jobid": "66628342",
@@ -16849,5 +16847,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796693931.8995712
+ "updated": 1796697634.0029528
 }

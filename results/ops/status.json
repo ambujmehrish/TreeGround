@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 16
+   "PENDING": 12,
+   "RUNNING": 4
   },
   "ended_24h": [
    {
@@ -24,47 +25,7 @@
   "squeue": [
    {
     "elapsed": "0:00",
-    "jobid": "66628304",
-    "name": "retrainfix",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "5:00:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "66628342",
-    "name": "retrainfix",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "5:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "66628341",
-    "name": "retrainfix",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "5:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "66628340",
-    "name": "retrainfix",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "5:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "66628317",
     "name": "retrainfix",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
@@ -171,6 +132,46 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:15:00"
+   },
+   {
+    "elapsed": "59:05",
+    "jobid": "66628317",
+    "name": "retrainfix",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn2610",
+    "start": "2026-12-09T12:39:25",
+    "state": "RUNNING",
+    "time_limit": "5:00:00"
+   },
+   {
+    "elapsed": "56:54",
+    "jobid": "66628341",
+    "name": "retrainfix",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn3357",
+    "start": "2026-12-09T12:41:36",
+    "state": "RUNNING",
+    "time_limit": "5:00:00"
+   },
+   {
+    "elapsed": "59:05",
+    "jobid": "66628340",
+    "name": "retrainfix",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn2638",
+    "start": "2026-12-09T12:39:25",
+    "state": "RUNNING",
+    "time_limit": "5:00:00"
+   },
+   {
+    "elapsed": "1:01:14",
+    "jobid": "66628304",
+    "name": "retrainfix",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn2654",
+    "start": "2026-12-09T12:37:16",
+    "state": "RUNNING",
+    "time_limit": "5:00:00"
    },
    {
     "elapsed": "0:00",
@@ -16703,5 +16704,5 @@
    "waiting_for": null
   }
  },
- "updated": 1796815984.5346618
+ "updated": 1796819911.0411708
 }

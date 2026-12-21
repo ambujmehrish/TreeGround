@@ -181,8 +181,8 @@ Action & Effect & Consequence \\
 \textsc{zoom-out} & $r\leftarrow r-\delta$ & the cone widens; members can only be added
 (Prop.~\ref{prop:nest}) \\
 \textsc{zoom-in} & $r\leftarrow r+\delta$ & the cone narrows; members can only be removed \\
-\textsc{widen} & $K\leftarrow\kappa K$ & wider at the same apex; kept optional (Sec.~\ref{sec:open}) \\
-\textsc{narrow} & $K\leftarrow K/\kappa$ & narrower at the same apex; optional \\
+\textsc{widen} & $K\leftarrow\kappa K$ & wider at the same apex; members can only be added \\
+\textsc{narrow} & $K\leftarrow K/\kappa$ & narrower at the same apex; members can only be removed \\
 \textsc{add} & $\cP\leftarrow\cP\cup\textsc{Expand}$, $e\leftarrow 1$ & saved masks inside the cone join the pool
 (Sec.~\ref{sec:expand}); allowed once \\
 \textsc{stop} & end of episode & the output is $M$ for the current cone \\
@@ -331,7 +331,7 @@ Quantity & Initial value & How it is set \\
 \midrule
 $D$ & 256 & as in the October ablation \\
 $K_0$ & 0.1 & MERU value, fixed \\
-$\kappa$ & 1.5 & validation; unused if \textsc{widen}/\textsc{narrow} are dropped \\
+$\kappa$ & 1.5 & validation \\
 $\delta$ & $\rho_q/4$ per query & validation \\
 $J$, $T$ & 4, 4 & validation \\
 $B$ & 8 & validation \\
@@ -384,8 +384,8 @@ untested. If it is not, the fallback is a short language-model step over the new
 longer free.
 \item \textbf{One cone per query.} If the targets of a multi-target query stay scattered on the map, a cone that
 holds all of them also holds other masks. The fallback is several cones, which we do not specify here.
-\item \textbf{Aperture actions.} \textsc{widen} and \textsc{narrow} overlap with the zoom actions. We would start
-without them and add them only if the oracle improves.
+\item \textbf{Aperture actions.} All six actions are kept. \textsc{widen} and \textsc{narrow} overlap with the zoom
+actions, so an ablation without them will show whether they add anything beyond zoom.
 \item \textbf{Is reinforcement learning needed?} Because $Q^\star$ is computable, variant 2 may match variant 1.
 Then the honest description of the method is ``learned optimal control of a cone'', and the paper should say so.
 \item \textbf{Is the hyperbolic map needed?} In October a Lorentz selector and a Euclidean selector were within

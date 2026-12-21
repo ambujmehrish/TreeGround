@@ -1,0 +1,415 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,enumitem,xcolor}
+\usepackage{algorithm,algpseudocode}
+\usepackage[colorlinks,allcolors=blue!55!black]{hyperref}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\IoU}{\operatorname{IoU}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\title{Cone Policy: Grounding by Moving a Hyperbolic Cone\\[4pt]
+\large Detailed algorithm --- working document}
+\author{Extension of \emph{Ask, Don't Draw} (ADD)}
+\date{Version of 21 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{0.97\linewidth}{\textbf{Status of this document.} This is a design document. Nothing
+described here has been implemented or run. The only check behind it is a numerical test of
+Proposition~\ref{prop:nest} on random synthetic points (Sec.~\ref{sec:cone}). Numbers quoted from the ADD paper or
+from our stored diagnostics are marked as such; every other number is an initial value to be tuned on a validation
+split. Choices that are still open are collected in Sec.~\ref{sec:open}.}}
+
+\tableofcontents
+
+%=====================================================================================================
+\section{Summary}
+ADD answers a query in one pass: SAM~3 proposes a pool of masks, Qwen3-VL reads them as mask tokens together
+with the query, and a \texttt{<SEL>} token scores every mask. The answer is fixed after that pass. If the right
+mask is not in the pool, or the query has several targets, or the right answer is a coarser region, ADD has no way
+to react.
+
+The cone policy adds a short second phase that reuses the cached outputs of that single pass.
+\begin{enumerate}
+\item \textbf{Map.} Every mask and the query are placed in hyperbolic space. Whole objects lie near the origin,
+small parts lie far from it.
+\item \textbf{Cone.} The query defines a cone that opens away from the origin. The answer is the set of masks
+inside the cone. One mask, several masks and no mask are all valid answers.
+\item \textbf{Policy.} A small network looks at the cone and its contents and chooses one of a few actions: move
+the cone toward the origin (it widens), move it outward (it narrows), bring back masks that ADD had dropped, or
+stop. It is trained on the final mask quality minus a price for every step.
+\end{enumerate}
+ADD itself stays frozen. SAM~3 is not run again. Stopping immediately returns the answer of the one-pass model.
+
+%=====================================================================================================
+\section{What the frozen first pass provides}\label{sec:inputs}
+For an image $I$ and a text query $q$, one ADD pass is run and the following are cached.
+\begin{center}
+\begin{tabular}{@{}lL{11.2cm}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\cP$ & the mask pool given to the language model, $|\cP|\approx 260$ in the ADD paper (256 grid masks and text
+instances); mask $m_v$ for $v\in\cP$ \\
+$\pi(v)$ & parent of $v$ in the containment tree (containment ratio $0.8$ in the ADD paper) \\
+$z_v\in\R^{d}$ & hidden state of the mask token of $v$ after the pass; it depends on the query \\
+$h\in\R^{d}$ & hidden state of the \texttt{<SEL>} token \\
+$s_v\in(0,1)$ & ADD's selection score of $v$ \\
+$\cU$ & \emph{saved masks}: masks SAM~3 produced in the same pass that were cut by the cap of 256 and never
+reached the language model. Our PACO diagnostic counts about $1{,}270$--$1{,}300$ grid masks per image before
+the cap, so $|\cU|\approx 1{,}000$ \\
+$\phi_u\in\R^{d_\phi}$ & pooled visual feature of mask $u$, the same feature ADD uses to form a mask token;
+available for $\cP$ and for $\cU$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ground truth for a training query is a set of instance masks $G=\{G_1,\dots,G_k\}$, with $k=0$ for a query that has
+no target.
+
+%=====================================================================================================
+\section{The map}\label{sec:map}
+We use the Lorentz model with curvature $-c$, $c>0$, as already implemented in \texttt{treeground/hyperbolic.py}.
+A point is stored by its space components $x\in\R^{D}$; its time component is $x_0=\sqrt{1/c+\lVert x\rVert^2}$,
+and $\langle x,y\rangle_L=x^\top y-x_0y_0$.
+\begin{align}
+\exp_0(w) &= \frac{\sinh(\sqrt c\,\lVert w\rVert)}{\sqrt c\,\lVert w\rVert}\,w, &
+d(x,y) &= \tfrac{1}{\sqrt c}\cosh^{-1}\!\bigl(-c\,\langle x,y\rangle_L\bigr), &
+\rho(x) &= d(0,x)=\tfrac{1}{\sqrt c}\sinh^{-1}\!\bigl(\sqrt c\,\lVert x\rVert\bigr).
+\end{align}
+Two small heads $g$ and $f$ (MLPs with output size $D=256$) and learnable scales $\alpha_g,\alpha_f$ give
+\begin{equation}
+x_v=\exp_0\bigl(\alpha_g\,g(z_v)\bigr)\quad(v\in\cP),\qquad x_q=\exp_0\bigl(\alpha_f\,f(h)\bigr).
+\end{equation}
+$\rho(x)$ is the radius of a point. Training (Sec.~\ref{sec:train-map}) pushes parents closer to the origin than
+their children, so the radius encodes granularity.
+
+Saved masks have no hidden state. A projector $p$ places them from their visual feature and the query state:
+\begin{equation}\label{eq:proj}
+\tilde x_u=\exp_0\bigl(\alpha_g\,p([\phi_u;h])\bigr)\quad(u\in\cU).
+\end{equation}
+The query state is an input because $z_v$, and therefore the map, depends on the query.
+
+%=====================================================================================================
+\section{The cone and the answer}\label{sec:cone}
+\begin{definition}[Cone]
+Let $\hat u=x_q/\lVert x_q\rVert$ be the direction of the query and $\rho_q=\rho(x_q)$ its radius. A cone has two
+numbers: the radius $r$ of its apex and the aperture constant $K$. The apex lies on the ray from the origin through
+the query,
+\begin{equation}
+a(r)=\frac{\sinh(\sqrt c\,r)}{\sqrt c}\,\hat u ,
+\end{equation}
+and the half-angle is
+\begin{equation}\label{eq:half}
+\omega(r,K)=\sin^{-1}\!\Bigl(\frac{2K}{\sqrt c\,\lVert a(r)\rVert}\Bigr)=\sin^{-1}\!\Bigl(\frac{2K}{\sinh(\sqrt c\,r)}\Bigr).
+\end{equation}
+A point $y$ is inside the cone when $\ext(a(r),y)\le\omega(r,K)$, where
+\begin{equation}
+\ext(a,y)=\cos^{-1}\!\Biggl(\frac{y_0+c\,\langle a,y\rangle_L\,a_0}{\lVert a\rVert\sqrt{(c\,\langle a,y\rangle_L)^2-1}}\Biggr)
+\end{equation}
+is the angle at $a$ between the geodesic to $y$ and the ray from the origin through $a$.
+\end{definition}
+These are the entailment cones of Ganea et~al.\ in the Lorentz form used by MERU, and the two functions already
+exist in our code as \texttt{half\_aperture} and \texttt{exterior\_angle}. Equation~\eqref{eq:half} needs
+$\sinh(\sqrt c\,r)\ge 2K$, so the apex radius is kept in
+\begin{equation}
+r\in[r_{\min},r_{\max}],\qquad r_{\min}=\tfrac{1}{\sqrt c}\sinh^{-1}(2K_{\max}),\qquad r_{\max}=\rho_q+2\delta .
+\end{equation}
+The cone starts at the query: $r_0=\min(\max(\rho_q,r_{\min}),r_{\max})$ and $K_0=0.1$ (the value used by MERU
+and by our October ablation).
+
+\begin{definition}[Answer]
+For a pool $\cP$ and a cone $(r,K)$ the members are
+\begin{equation}
+\cA(r,K)=\{v\in\cP:\ \ext(a(r),x_v)\le\omega(r,K)\}.
+\end{equation}
+Nested members are resolved by distance to the query: if $v$ and one of its ancestors $w$ are both in $\cA$, the
+one with the larger $d(x_q,x_\cdot)$ is removed. Call the result $\cA^\star$. The output mask is
+$M=\bigcup_{v\in\cA^\star}m_v$. If $\cA$ is empty, the output is ``no target''.
+\end{definition}
+
+\begin{proposition}[Nesting]\label{prop:nest}
+For a fixed pool and a fixed query direction, $\cA(r',K)\supseteq\cA(r,K)$ whenever $r'\le r$, and
+$\cA(r,K')\supseteq\cA(r,K)$ whenever $K'\ge K$.
+\end{proposition}
+\begin{proof}[Argument]
+The second claim is immediate from \eqref{eq:half}. For the first, $a(r)$ lies on the axis of the cone at $a(r')$,
+so it is inside that cone; entailment cones are transitive (a point inside a cone has its own cone inside it), which
+gives the claim. Transitivity is a theorem of Ganea et~al.\ for the Poincar\'e form, and \eqref{eq:half} is the same
+aperture written in Lorentz coordinates. We recall that theorem from memory and have not re-derived it here. As a
+check we tested the first claim on 2{,}000 random configurations (dimensions 2--16, $c\in[0.1,3]$,
+$K\in[0.05,0.5]$, six apex radii each) and found no violation among 3{,}249 memberships; the second claim had none
+either. The test used synthetic points and a scratch script that is not in the repository.
+\end{proof}
+\begin{remark}
+Proposition~\ref{prop:nest} is what makes the actions predictable: moving the apex toward the origin can only add
+masks, moving it outward can only remove them. It also gives a nested family of answers indexed by $r$, which is
+the structure the priced rule of the graded-grounding document needs. Whether its guarantee carries over is open
+(Sec.~\ref{sec:open}).
+\end{remark}
+
+%=====================================================================================================
+\section{The decision process}\label{sec:mdp}
+One episode is one query. The cone has a small discrete state, so the process is a finite Markov decision process
+for every query.
+
+\paragraph{Cone state.} $r$ takes values on the grid $\{r_0+j\delta\}$ clipped to $[r_{\min},r_{\max}]$, with
+$j\in\{-J,\dots,2\}$; $K\in\{K_0/\kappa,\,K_0,\,\kappa K_0\}$; and a flag $e\in\{0,1\}$ records whether saved masks
+have been added. With $J=4$ this is at most $7\times 3\times 2=42$ cone states.
+
+\paragraph{Actions.}
+\begin{center}
+\begin{tabular}{@{}llL{8.6cm}@{}}
+\toprule
+Action & Effect & Consequence \\
+\midrule
+\textsc{zoom-out} & $r\leftarrow r-\delta$ & the cone widens; members can only be added
+(Prop.~\ref{prop:nest}) \\
+\textsc{zoom-in} & $r\leftarrow r+\delta$ & the cone narrows; members can only be removed \\
+\textsc{widen} & $K\leftarrow\kappa K$ & wider at the same apex; kept optional (Sec.~\ref{sec:open}) \\
+\textsc{narrow} & $K\leftarrow K/\kappa$ & narrower at the same apex; optional \\
+\textsc{add} & $\cP\leftarrow\cP\cup\textsc{Expand}$, $e\leftarrow 1$ & saved masks inside the cone join the pool
+(Sec.~\ref{sec:expand}); allowed once \\
+\textsc{stop} & end of episode & the output is $M$ for the current cone \\
+\bottomrule
+\end{tabular}
+\end{center}
+An action that would leave the grid, and \textsc{add} when $e=1$, are masked out. The episode is stopped after
+$T=4$ actions.
+
+\paragraph{Observation.} The policy does not see the image. It sees a fixed-length vector $o_t$ built from cached
+quantities:
+\begin{itemize}
+\item cone: $r/\rho_q$, $K$, $\omega(r,K)$, $e$, $t/T$;
+\item contents: $|\cA|$, $|\cA^\star|$; minimum and mean of $d(x_q,x_v)$ over $\cA$; mean radius of members; the
+largest ADD score $s_v$ inside and outside the cone; the image-area fraction of $M$;
+\item margin: the smallest $|\ext(a,x_v)-\omega|$ over the pool, which tells how close the nearest mask is to
+entering or leaving;
+\item saved masks: the number of $u\in\cU$ with $\tilde x_u$ inside the cone and their minimum distance to $x_q$;
+\item context: $f(h)$ and the mean of $g(z_v)$ over $\cA$ (zero vector if empty).
+\end{itemize}
+
+\paragraph{Policy.} A two-layer MLP $\pi_\theta(a\mid o_t)$ over the valid actions. During training an action is
+sampled; at test time the most probable action is taken.
+
+\paragraph{Reward.} Only the end of the episode is rewarded:
+\begin{equation}\label{eq:reward}
+R=\IoU(M_{\mathrm{final}},G)\;-\;\tau\,n_{\mathrm{move}}\;-\;\tau_e\,e,
+\end{equation}
+where $n_{\mathrm{move}}$ counts the zoom and aperture actions, $\tau$ is the price of a step and $\tau_e\ge\tau$
+the price of adding masks. $\IoU$ is taken between the output and the union of the ground-truth instances. For a
+query with no target, $\IoU=1$ if the output is ``no target'' and $0$ otherwise.
+
+%=====================================================================================================
+\section{Adding saved masks}\label{sec:expand}
+\begin{algorithm}[h]
+\caption{\textsc{Expand}$(r,K)$}\label{alg:expand}
+\begin{algorithmic}[1]
+\State compute $\tilde x_u$ for all $u\in\cU$ by \eqref{eq:proj} \Comment{once per query, only if \textsc{add} is chosen}
+\State $\cC\gets\{u\in\cU:\ \ext(a(r),\tilde x_u)\le\omega(r,K)\}$ \Comment{the query decides which masks qualify}
+\State remove from $\cC$ every $u$ with $\IoU(m_u,m_v)>0.9$ for some $v\in\cP$ \Comment{duplicates of pool masks}
+\State keep the $B$ masks of $\cC$ with the smallest $d(x_q,\tilde x_u)$
+\For{each kept $u$}
+  \State $\pi(u)\gets$ the smallest pool mask that contains at least $0.8$ of $m_u$
+  \State $x_u\gets\tilde x_u$ and add $u$ to $\cP$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+No language-model pass and no SAM~3 pass is involved. The cost is one small MLP over about $1{,}000$ features and
+mask IoUs for at most $|\cC|$ candidates. The limit of this step is coverage: it can only return a mask that SAM~3
+produced. On our PACO diagnostic (a development split, not a test result) part recall rises from 34.7\% with the cap
+to 40.9\% without it.
+
+%=====================================================================================================
+\section{Inference}\label{sec:inference}
+\begin{algorithm}[h]
+\caption{Cone-policy inference for one query}\label{alg:infer}
+\begin{algorithmic}[1]
+\Require image $I$, query $q$; frozen ADD; trained $g,f,p,\alpha_g,\alpha_f,c$ and policy $\pi_\theta$
+\State run ADD once; cache $\cP,\pi,\{z_v\},h,\{s_v\},\cU,\{\phi_u\}$ \Comment{Sec.~\ref{sec:inputs}}
+\State $x_v\gets\exp_0(\alpha_g g(z_v))$ for $v\in\cP$;\quad $x_q\gets\exp_0(\alpha_f f(h))$
+\State $r\gets r_0$, $K\gets K_0$, $e\gets 0$
+\For{$t=0,\dots,T-1$}
+  \State compute $\cA(r,K)$, $\cA^\star$, $M$ and the observation $o_t$
+  \State $a_t\gets\argmax_{a\ \mathrm{valid}}\pi_\theta(a\mid o_t)$
+  \If{$a_t=\textsc{stop}$} \textbf{break} \EndIf
+  \If{$a_t=\textsc{add}$} $\cP\gets\cP\cup\textsc{Expand}(r,K)$; $e\gets1$
+  \Else\ update $r$ or $K$ as in Sec.~\ref{sec:mdp}
+  \EndIf
+\EndFor
+\State recompute $\cA^\star$ and $M$ for the final cone
+\State \Return $M$, or ``no target'' if $\cA$ is empty
+\end{algorithmic}
+\end{algorithm}
+If the policy stops at $t=0$ the output is the cone at the query, with no further cost. This is the one-step
+baseline ``map without policy''.
+
+%=====================================================================================================
+\section{Training}
+Training has two stages. Both use cached outputs of the frozen ADD model on the training split, so neither needs the
+language model in the loop.
+
+\subsection{Stage 1: the map and the projector}\label{sec:train-map}
+\paragraph{Targets.} For a training query with ground truth $G$, the positive pool masks are
+\begin{equation}
+\cT=\bigl\{\argmax_{v\in\cP}\IoU(m_v,G_j)\ :\ j\le k,\ \max_v\IoU(m_v,G_j)\ge0.5\bigr\}.
+\end{equation}
+A ground-truth instance with no such mask is \emph{uncovered}. For an uncovered $G_j$ the positive saved masks are
+$\cT_{\cU}=\{u\in\cU:\IoU(m_u,G_j)\ge0.5\}$.
+
+\paragraph{Losses.} With margin $\mu$ and the start cone $(r_0,K_0)$, write
+$\Delta(y)=\ext(a(r_0),y)-\omega(r_0,K_0)$, negative inside the cone.
+\begin{align}
+L_{\mathrm{in}} &= \frac{1}{|\cT|}\sum_{v\in\cT}\max\bigl(0,\ \Delta(x_v)+\mu\bigr), &
+L_{\mathrm{out}} &= \frac{1}{|\cP\setminus\cT|}\sum_{v\notin\cT}\max\bigl(0,\ \mu-\Delta(x_v)\bigr),\\
+L_{\mathrm{tree}} &= \frac{1}{|E|}\sum_{(w,v)\in E}\max\bigl(0,\ \ext(x_w,x_v)-\omega_w\bigr), &
+L_{\mathrm{proj}} &= \frac{1}{|\cP|}\sum_{v\in\cP}d\bigl(\tilde x_v,\operatorname{sg}(x_v)\bigr)^2 .
+\end{align}
+$L_{\mathrm{in}}$ pulls every target into the cone and $L_{\mathrm{out}}$ pushes every other mask out; for a query
+with no target only $L_{\mathrm{out}}$ is active, which trains the empty cone. Descendants of a target are excluded
+from $L_{\mathrm{out}}$, because the nested rule already handles them. $L_{\mathrm{tree}}$ is the entailment loss on
+the edges $E$ of the containment tree (parent $w$, child $v$), with $\omega_w$ the half-angle at $x_w$; it is the
+\texttt{cone\_violation} term of our October ablation. $L_{\mathrm{proj}}$ trains the projector to reproduce the
+points of pool masks, for which both a hidden state and a visual feature exist; $\operatorname{sg}$ stops the
+gradient. The projector also receives $L_{\mathrm{in}}$ on $\cT_{\cU}$ and $L_{\mathrm{out}}$ on a random sample of
+the other saved masks, evaluated at $\tilde x_u$.
+\begin{equation}
+L_{\mathrm{map}}=L_{\mathrm{in}}+L_{\mathrm{out}}+\lambda_{\mathrm{tree}}L_{\mathrm{tree}}+\lambda_{\mathrm{proj}}L_{\mathrm{proj}} .
+\end{equation}
+The trained parameters are $g,f,p,\alpha_g,\alpha_f$ and $c$. $K_0$ is fixed.
+
+\subsection{Stage 2: the policy}\label{sec:train-policy}
+The map is frozen. For every training query the decision process of Sec.~\ref{sec:mdp} is finite and small, and
+the reward \eqref{eq:reward} can be evaluated for any cone state from cached masks. This gives three ways to train
+the same network, and we plan to run all three because the comparison answers whether reinforcement learning is
+needed.
+\begin{enumerate}
+\item \textbf{Policy gradient.} Sample episodes with $\pi_\theta$, and update with REINFORCE with a learned
+value baseline and an entropy bonus:
+$\nabla_\theta J=\mathbb E\bigl[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid o_t)\,(R-b(o_t))\bigr]$.
+\item \textbf{Exact optimal control.} Compute $Q^\star(\text{state},a)$ for all cone states of a query by
+backward induction over $t=T,\dots,0$ (at most $42$ states and $6$ actions), then train the network to rank actions
+by $Q^\star$ with a cross-entropy loss on $\argmax_aQ^\star$. This is supervised learning of the optimal policy.
+\item \textbf{One-step classifier.} Predict the best first action only, then stop. This is the control that shows
+whether more than one step is ever useful.
+\end{enumerate}
+\begin{algorithm}[h]
+\caption{Stage 2, policy-gradient variant}\label{alg:train}
+\begin{algorithmic}[1]
+\Require cached first-pass outputs and ground truth for the training split; frozen map
+\For{each minibatch of queries}
+  \For{each query}
+    \State run Algorithm~\ref{alg:infer} with $a_t\sim\pi_\theta(\cdot\mid o_t)$ in place of the $\argmax$
+    \State $R\gets\IoU(M_{\mathrm{final}},G)-\tau\,n_{\mathrm{move}}-\tau_e\,e$
+  \EndFor
+  \State $\theta\gets\theta+\eta\,\bigl[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid o_t)(R-b(o_t))+\beta\nabla_\theta H(\pi_\theta)\bigr]$
+  \State fit the baseline $b$ to $R$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Prices and hyperparameters}
+\begin{center}
+\begin{tabular}{@{}llL{7.6cm}@{}}
+\toprule
+Quantity & Initial value & How it is set \\
+\midrule
+$D$ & 256 & as in the October ablation \\
+$K_0$ & 0.1 & MERU value, fixed \\
+$\kappa$ & 1.5 & validation; unused if \textsc{widen}/\textsc{narrow} are dropped \\
+$\delta$ & $\rho_q/4$ per query & validation \\
+$J$, $T$ & 4, 4 & validation \\
+$B$ & 8 & validation \\
+$\mu$ & 0.1 rad & validation \\
+$\lambda_{\mathrm{tree}},\lambda_{\mathrm{proj}}$ & 1, 1 & validation \\
+$\tau,\ \tau_e$ & 0.01, 0.02 & validation; reported as an accuracy--cost curve over $\tau$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Validation splits are used only for these choices. No result on a validation split will be reported as a finding.
+
+%=====================================================================================================
+\section{Cost}
+\begin{center}
+\begin{tabular}{@{}lL{10.6cm}@{}}
+\toprule
+Component & Cost per query \\
+\midrule
+ADD first pass & unchanged: one SAM~3 pass and one Qwen3-VL pass \\
+Map & two MLPs over about 260 states \\
+Each step & about 260 angle computations and one policy MLP \\
+\textsc{add} & one MLP over about $1{,}000$ visual features and mask IoUs for the candidates; at most once \\
+\bottomrule
+\end{tabular}
+\end{center}
+The first pass keeps the masks it used to discard, which costs storage for the duration of the query and no extra
+computation.
+
+%=====================================================================================================
+\section{Evaluation plan}
+All comparisons use test splits and the 4B backbone, against published test numbers under the same protocol.
+\begin{itemize}
+\item \textbf{Benchmarks.} The test sets of the ADD paper, and in addition multi-target and no-target queries, where
+the cone does something a score threshold cannot.
+\item \textbf{Reference points.} ADD as published (fixed thresholds $0.925$ and $0.9$); the map without policy
+(stop at $t=0$); the oracle policy from $Q^\star$ as an upper bound.
+\item \textbf{Controls for the geometry.} The same policy with a Euclidean map, where the cone is replaced by a
+ball centred on the segment from the origin to the query.
+\item \textbf{Controls for the policy.} Variants 2 and 3 of Sec.~\ref{sec:train-policy}; never \textsc{add};
+always \textsc{add}.
+\item \textbf{Reported quantities.} gIoU, coverage of the final pool, average number of steps, and the
+accuracy--cost curve as $\tau$ varies.
+\end{itemize}
+
+%=====================================================================================================
+\section{Open choices and risks}\label{sec:open}
+\begin{enumerate}
+\item \textbf{Projector accuracy.} Whether $\tilde x_u$ is close enough to where a hidden state would land is
+untested. If it is not, the fallback is a short language-model step over the new mask tokens only, which is no
+longer free.
+\item \textbf{One cone per query.} If the targets of a multi-target query stay scattered on the map, a cone that
+holds all of them also holds other masks. The fallback is several cones, which we do not specify here.
+\item \textbf{Aperture actions.} \textsc{widen} and \textsc{narrow} overlap with the zoom actions. We would start
+without them and add them only if the oracle improves.
+\item \textbf{Is reinforcement learning needed?} Because $Q^\star$ is computable, variant 2 may match variant 1.
+Then the honest description of the method is ``learned optimal control of a cone'', and the paper should say so.
+\item \textbf{Is the hyperbolic map needed?} In October a Lorentz selector and a Euclidean selector were within
+noise of each other (36.0 against 35.9 gIoU on a development split, early selector, frozen features). The Euclidean
+control decides this.
+\item \textbf{Guarantee.} Proposition~\ref{prop:nest} gives nested answers along $r$. Extending the priced-rule
+theorems of the graded-grounding document to this family, and to a pool that grows after \textsc{add}, is not done.
+\item \textbf{Ceiling.} Saved masks recover about six points of part recall on PACO; the gain in gIoU will be
+smaller.
+\end{enumerate}
+
+\paragraph{First checks, in order.} They need the cluster and have not been queued.
+\begin{enumerate}
+\item On the existing Lorentz checkpoints: does membership in the cone at the query separate the coverage failures
+we measured from the successes?
+\item Oracle value: with $Q^\star$ on a validation split, how much does the best policy gain over stopping at
+$t=0$, with and without \textsc{add}?
+\item Projector: distance between $\tilde x_v$ and $x_v$ on held-out pool masks.
+\end{enumerate}
+
+\begin{thebibliography}{9}\small
+\bibitem{ganea} O.~Ganea, G.~B\'ecigneul, T.~Hofmann. Hyperbolic Entailment Cones for Learning Hierarchical
+Embeddings. ICML 2018. \emph{Recalled from memory; the transitivity theorem was not re-derived.}
+\bibitem{meru} K.~Desai, M.~Nickel, T.~Rajpurohit, J.~Johnson, R.~Vedantam. Hyperbolic Image--Text Representations
+(MERU). ICML 2023, arXiv:2304.09172. \emph{Source of the Lorentz formulas in our code.}
+\end{thebibliography}
+\end{document}

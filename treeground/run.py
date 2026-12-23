@@ -95,6 +95,7 @@ def runs_root(cfg: dict) -> Path:
 
 
 def start_run(stage: str, cfg: dict, smoke: bool, extra: dict | None = None) -> Path:
+    assert_real_config(cfg)
     root = runs_root(cfg) / "smoke" / stage if smoke else runs_root(cfg) / stage
     git = git_state()
     root.mkdir(parents=True, exist_ok=True)
@@ -174,13 +175,35 @@ def resolve_run(cfg: dict, stage: str, ref: str, smoke: bool) -> Path:
     return run
 
 
+FIXTURE_PARTS = {"fixtures", "fixture", "synthetic", "mock", "mocks", "fake", "dummy"}
+
+
+def is_fixture_path(path: str | Path) -> bool:
+    p = Path(path).resolve()
+    tests = REPO / "tests"
+    return p == tests or tests in p.parents or any(part.lower() in FIXTURE_PARTS for part in p.parts)
+
+
 def assert_real_path(path: str | Path) -> Path:
     p = Path(path).resolve()
-    if (REPO / "tests") in p.parents or any(part in {"fixtures", "synthetic", "mock"} for part in p.parts):
+    if is_fixture_path(p):
         raise ProtocolError(f"experimental entry points refuse synthetic or fixture inputs: {p}")
     if not p.exists():
         raise ProtocolError(f"missing required input: {p}")
     return p
+
+
+def _path_leaves(value: Any, key: str) -> list[tuple[str, str]]:
+    if isinstance(value, dict):
+        return [x for k, v in value.items() for x in _path_leaves(v, f"{key}.{k}")]
+    return [(key, value)] if isinstance(value, str) else []
+
+
+def assert_real_config(cfg: dict) -> None:
+    roots = [(k, cfg[k]) for k in ("runs_root", "cache_root", "hf_home") if isinstance(cfg.get(k), str)]
+    bad = [f"{k}={v}" for k, v in roots + _path_leaves(cfg.get("data", {}), "data") if is_fixture_path(v)]
+    if bad:
+        raise ProtocolError(f"experimental runs refuse synthetic or fixture locations: {', '.join(bad)}")
 
 
 APPROVED_INTERPRETATIONS = [

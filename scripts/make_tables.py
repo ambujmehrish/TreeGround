@@ -53,6 +53,8 @@ def load(root: Path, stage: str):
     if not p.exists():
         return None
     m = json.loads(p.read_text())
+    if isinstance(m, dict) and m.get("smoke"):
+        raise SystemExit(f"{p} comes from a smoke run and cannot enter a table")
     return m if isinstance(m, dict) else None
 
 

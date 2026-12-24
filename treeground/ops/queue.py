@@ -13,7 +13,7 @@ from pathlib import Path
 # the collector for finished requests, and writes $TG_ROOT/results/ops/status.json (with a snapshot of ALL the
 # user's jobs). The collector pushes results/ to git, so the queue is readable without cluster access.
 
-ACCOUNT = "AIFAC_S07_041"   # back on AIFAC (Nov 8): IscrC_RHYME_0 fair-share too low for 4-GPU jobs to start
+ACCOUNT = "IscrC_HYMISS"   # AIFAC_S07_041 ended 2026-12-01
 BRANCH = "icml/cone-policy"
 SLURM_DIR = "slurm"
 QUEUE_DIR = "ops/queue"

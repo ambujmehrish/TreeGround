@@ -6,7 +6,7 @@
 set -uo pipefail
 source "${TG_ENV:-$WORK/treeground/tg_env.sh}"
 cd "${TG_REPO:?tg_env.sh did not set TG_REPO}"
-BRANCH=claude/lucid-bardeen-k2k41b
+BRANCH=icml/cone-policy
 INTERVAL=${INTERVAL:-300}
 export TG_LOGS=${TG_LOGS:-$TG_REPO/logs}
 export SBATCH_EXCLUDE=${SBATCH_EXCLUDE:-lrdn0010}

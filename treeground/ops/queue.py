@@ -14,7 +14,7 @@ from pathlib import Path
 # user's jobs). The collector pushes results/ to git, so the queue is readable without cluster access.
 
 ACCOUNT = "AIFAC_S07_041"   # back on AIFAC (Nov 8): IscrC_RHYME_0 fair-share too low for 4-GPU jobs to start
-BRANCH = "claude/lucid-bardeen-k2k41b"
+BRANCH = "icml/cone-policy"
 SLURM_DIR = "slurm"
 QUEUE_DIR = "ops/queue"
 COLLECTOR = "scripts/collect_results.sh"

@@ -31,8 +31,8 @@
 \maketitle
 
 \noindent\fbox{\parbox{0.97\linewidth}{\textbf{Status of this document.} This is a design document. Nothing
-described here has been implemented or run. The only check behind it is a numerical test of
-Proposition~\ref{prop:nest} on random synthetic points (Sec.~\ref{sec:cone}). Numbers quoted from the ADD paper or
+described here has been implemented or run, and no check on data stands behind it.
+Proposition~\ref{prop:nest} rests on a cited theorem that we have not re-derived (Sec.~\ref{sec:cone}). Numbers quoted from the ADD paper or
 from our stored diagnostics are marked as such; every other number is an initial value to be tuned on a validation
 split. Choices that are still open are collected in Sec.~\ref{sec:open}.}}
 
@@ -151,10 +151,8 @@ $\cA(r,K')\supseteq\cA(r,K)$ whenever $K'\ge K$.
 The second claim is immediate from \eqref{eq:half}. For the first, $a(r)$ lies on the axis of the cone at $a(r')$,
 so it is inside that cone; entailment cones are transitive (a point inside a cone has its own cone inside it), which
 gives the claim. Transitivity is a theorem of Ganea et~al.\ for the Poincar\'e form, and \eqref{eq:half} is the same
-aperture written in Lorentz coordinates. We recall that theorem from memory and have not re-derived it here. As a
-check we tested the first claim on 2{,}000 random configurations (dimensions 2--16, $c\in[0.1,3]$,
-$K\in[0.05,0.5]$, six apex radii each) and found no violation among 3{,}249 memberships; the second claim had none
-either. The test used synthetic points and a scratch script that is not in the repository.
+aperture written in Lorentz coordinates. We recall that theorem from memory and have not re-derived it here, so
+the first claim is unverified until it is proved in full or checked on embeddings of real masks.
 \end{proof}
 \begin{remark}
 Proposition~\ref{prop:nest} is what makes the actions predictable: moving the apex toward the origin can only add

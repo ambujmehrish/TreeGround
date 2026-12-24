@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 11,
-   "RUNNING": 1
+   "PENDING": 13
   },
   "ended_24h": [
    {
@@ -148,9 +147,37 @@
     "jobid": "274106",
     "name": "audit_real",
     "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:31:17",
+    "end": "2026-12-24T09:40:29",
+    "exit": "0:0",
+    "jobid": "274118",
+    "name": "data_age",
+    "state": "COMPLETED"
    }
   ],
   "squeue": [
+   {
+    "elapsed": "0:00",
+    "jobid": "275525",
+    "name": "q_2026-12-24a-cone-lorentz-check",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "275524",
+    "name": "q_2026-12-24a-cone-euclid-check",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:00:00"
+   },
    {
     "elapsed": "0:00",
     "jobid": "242760",
@@ -260,20 +287,13 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "30:00"
-   },
-   {
-    "elapsed": "15:49",
-    "jobid": "274118",
-    "name": "data_age",
-    "nodes": "1",
-    "reason_or_nodelist": "login08",
-    "start": "2026-12-24T09:09:12",
-    "state": "RUNNING",
-    "time_limit": "2:00:00"
    }
   ]
  },
- "queue": [],
+ "queue": [
+  "2026-12-24a-cone-euclid-check",
+  "2026-12-24a-cone-lorentz-check"
+ ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
    "collected": null,
@@ -15923,7 +15943,37 @@
    "submit_error": null,
    "submitted": 1794568587.2396066,
    "waiting_for": null
+  },
+  "2026-12-24a-cone-euclid-check": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "275524",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798102376.3093574,
+   "waiting_for": null
+  },
+  "2026-12-24a-cone-lorentz-check": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "275525",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798102380.9996068,
+   "waiting_for": null
   }
  },
- "updated": 1798100701.8684406
+ "updated": 1798104549.766389
 }

@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-24a-cone-lorentz-check",
+ "what": "D52 cone read-out (lorentz): 20-step GPU check on the real pool caches, never a result",
+ "script": "q_gpu4.sbatch",
+ "env": {"TG_PY": "scripts/ta_train.py", "TG_ARGS": "--config configs/ta_pool_cone_lorentz_check.yaml"},
+ "sbatch": {"time": "01:00:00"},
+ "collect": true
+}

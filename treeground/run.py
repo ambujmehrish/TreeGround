@@ -1097,6 +1097,21 @@ PROPOSED_DEVIATIONS = [
                   "pool for 83.5% of queries but picked for 72.5% of them",
         "expected_impact": "one new supplementary row (ours + query rewriting); the D50 rows stay as they are",
     },
+    {
+        "id": "D52",
+        "spec_section": "follow-up study (not part of the submitted paper): read-out geometry",
+        "change": "scripts/ta_train.py variants pool_cone_lorentz and pool_cone_euclid: the pool_soft recipe (D44 "
+                  "data, schedule, soft tree attention, no family loss) with the entailment-cone read-out of "
+                  "treeground/cone.py in place of the cosine head. Nodes and the <SEL> state become points with a "
+                  "unit direction and a radius of at least the minimum cone radius; a node is selected when it lies "
+                  "inside the query point's cone. Lorentz arm: hyperboloid of fixed curvature -1; control: flat "
+                  "space with the Euclidean cone. The descendants of a positive are no negatives; at decision a "
+                  "node gives way to an ancestor inside the cone; chain queries add the object -> part cone and "
+                  "radius terms. Settings in configs/ta_cone.yaml, fixed before any run",
+        "reason": "the D24 Lorentz selector left the radius unused, let the curvature fall to its floor and never "
+                  "placed the query in a cone (stored D24 diagnostics); user decisions 2026-12-24",
+        "expected_impact": "two new training runs and their evaluations; no existing run or result changes",
+    },
 ]
 
 

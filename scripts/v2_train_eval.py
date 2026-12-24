@@ -15,6 +15,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from treeground import cone as CN  # noqa: E402
 from treeground import masks as M  # noqa: E402
 from treeground import sampling as S  # noqa: E402
 from treeground import tree as T  # noqa: E402
@@ -176,8 +177,9 @@ def lr_lambda(warmup: int, total: int):
     return f
 
 
-def batch_terms(sel: Selector, batch: list[tuple[ImageRec, bool]], text_probes: dict, rng, device, gamma, stats
-                ) -> list[torch.Tensor]:
+def batch_terms(sel: Selector, batch: list[tuple[ImageRec, bool]], text_probes: dict, rng, device, gamma, stats,
+                exempt_descendants: bool = False) -> list[torch.Tensor]:
+    # exempt_descendants (D52 cone read-out): the tree descendants of a positive are no negatives of its term
     offsets = np.cumsum([0] + [r.n for r, _ in batch])
     z = torch.cat([r.z for r, _ in batch]).to(device)
     e = sel.nodes(z)
@@ -206,6 +208,12 @@ def batch_terms(sel: Selector, batch: list[tuple[ImageRec, bool]], text_probes: 
         if as_text:
             label = rng.choice(sorted(l for l in set(rec.labels) if l and l in text_probes))
             tgt = S.text_target(labels, parts, high, label)
+            if exempt_descendants:
+                sub = [b.tree.strict_descendants(int(p - offsets[i])) + int(offsets[i])
+                       for i, (b, _) in enumerate(batch) for p in tgt.pos[(tgt.pos >= offsets[i])
+                                                                          & (tgt.pos < offsets[i + 1])]]
+                if sub:
+                    tgt = S.StepTarget(tgt.pos, np.setdiff1d(np.union1d(tgt.ignore, np.concatenate(sub)), tgt.pos))
             pool = S.eligible(np.arange(n_all), tgt.pos, tgt.ignore)
             draw = S.cross_image_negatives(pool, rng)
             stats["shortfall_cross"] += draw.shortfall
@@ -213,6 +221,8 @@ def batch_terms(sel: Selector, batch: list[tuple[ImageRec, bool]], text_probes: 
             continue
         q = rec.queries[rng.integers(len(rec.queries))]
         for t, st in enumerate(q.steps):
+            if exempt_descendants:
+                st = CN.exempt_descendants(st, rec.tree)
             probe = q.probes[t]
             local = detached_scores(probe)[lo:hi]
             if q.kind == "chain" and t > 0:

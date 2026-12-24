@@ -1,0 +1,9 @@
+include: ta_pool_cone_lorentz.yaml
+# GPU check of the D52 cone read-out on the real pool caches: 20 steps, 20 val images, own stage
+# runs/ta_pool_cone_lorentz_check. Never a result.
+ta:
+  stage_suffix: _check
+  steps: 20
+  eval_every: 10
+  eval_images: 20
+  log_every: 1

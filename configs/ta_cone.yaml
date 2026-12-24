@@ -1,0 +1,12 @@
+include: ta_pool.yaml
+# D52: the pool_soft recipe with the entailment-cone read-out (treeground/cone.py). One shared block for the Lorentz
+# arm and its flat control; the variant files only set ta.variant. Values fixed before any run.
+ta:
+  cone:
+    k: 0.1                    # cone constant K (aperture asin(2K / sinh rho) in Lorentz space, asin(K / rho) flat)
+    max_half_angle_deg: 60    # sets the minimum radius: no cone is wider than this
+    max_radius: 6.0
+    scale_init: 4.0           # logit = (aperture - exterior angle) x scale; learned, at most 100
+    cone_margin: 0.05         # radians: a chain's part node lies this far inside its object node's cone
+    radius_margin: 0.1        # and this much farther from the origin
+    level_weight: 1.0

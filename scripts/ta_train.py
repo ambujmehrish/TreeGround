@@ -23,6 +23,7 @@ import s3_pool as S3P  # noqa: E402
 import ta_paco_nodes as TPN  # noqa: E402
 import v2_train_eval as V2  # noqa: E402
 import v4_tree_value as V4  # noqa: E402
+from treeground import cone as CN  # noqa: E402
 from treeground import lora as LR  # noqa: E402
 from treeground import masks as M  # noqa: E402
 from treeground import mllm  # noqa: E402
@@ -73,6 +74,11 @@ D44 = {"pool_flat": ("tree", False), "pool_full": ("full", False), "pool_soft": 
        "pool_fam": ("full", True), "pool_soft_fam": ("soft", True), "pool_full_random_tree": ("full_random_tree", False),
        "pool_soft_random_tree": ("soft_random_tree", False), "pool_soft_fam_random_tree": ("soft_random_tree", True),
        "pool_soft_fam_free": ("soft" + TA.FREE, True)}
+# D52: pool_soft with the entailment-cone read-out (treeground/cone.py) in place of the cosine head: Lorentz space of
+# fixed curvature or its flat control. The descendants of a positive are no negatives, the decision gives way to an
+# ancestor inside the cone, and chain queries supervise the object -> part cone and radius.
+CONE = {"pool_cone_lorentz": "lorentz", "pool_cone_euclid": "euclid"}
+D44.update({v: ("soft", False) for v in CONE})
 FLAT = ("flat", "pool_flat")
 VARIANTS = ("flat",) + TA.MODES + tuple(HIER) + tuple(D43) + tuple(D44)
 DEVIATIONS = ["D10", "D21", "D41"]
@@ -99,6 +105,7 @@ def deviations(variant: str) -> list[str]:
     mode, fam = D43.get(variant) or D44.get(variant) or ("", False)
     if variant in D43 or (variant in D44 and (mode.startswith("soft") or fam)):
         out.append("D43")
+    out += ["D52"] if variant in CONE else []
     return out + (["D44"] if variant in D44 else []) + (["D48"] if node_mode(variant).endswith(TA.FREE) else [])
 
 
@@ -113,14 +120,26 @@ class PoolMeta(S2T.ImageMeta):
 class Readout(nn.Module):
     def __init__(self, d_model: int, layers: list[int], n_nodes: int, embed: TA.NodeEmbed | None,
                  hier: bool = False, soft: TA.SoftTreeBias | None = None,
-                 family: tuple[float, float] | None = None):
+                 family: tuple[float, float] | None = None, cone: dict | None = None):
         super().__init__()
+        if cone is not None and (hier or family is not None):
+            raise ProtocolError("the cone read-out replaces the hierarchical head and the family loss")
+        self.cone = cone                 # D52 cone read-out settings (kind, k, angles, margins, weight)
         self.soft = soft                 # D43 soft tree attention bias (hooks installed on the model by build)
         self.family = family             # D43 family loss (margin, weight)
         self.layers = list(layers)
         self.hier = hier
-        make = (lambda: TA.HierHead(d_model, n_nodes)) if hier else (lambda: TA.ScaledSelector(d_model, d_model,
-                                                                                                n_nodes))
+        if cone is not None:
+            def make():
+                return CN.ConeHead(d_model, d_model, cone["kind"], float(cone["k"]),
+                                   float(np.deg2rad(cone["max_half_angle_deg"])), float(cone["max_radius"]),
+                                   float(cone["scale_init"]))
+        elif hier:
+            def make():
+                return TA.HierHead(d_model, n_nodes)
+        else:
+            def make():
+                return TA.ScaledSelector(d_model, d_model, n_nodes)
         self.heads = nn.ModuleList(make() for _ in layers)
         self.embed = embed
         self.decision = "product"   # hier only; ta_eval --decision: "stop" or "stop_root" read parts of the rule
@@ -143,7 +162,10 @@ class Readout(nn.Module):
                 raise ProtocolError(f"unknown decision {self.decision!r}")
             return h.logits(probe, states, anc)
         h = self.head(layer)
-        return h.scores(h.queries(probe), h.nodes(states))
+        logits = h.scores(h.queries(probe), h.nodes(states))
+        if self.cone is None:
+            return logits
+        return CN.nested(logits, torch.as_tensor(nb.anc, device=logits.device))
 
 
 def stage_cfg(cfg: dict, smoke: bool) -> dict:
@@ -263,7 +285,7 @@ def micro_step(model, extra, readout: Readout, mb, items, device, rng, gamma, st
                 text_probes[smp["label"]] = out.hidden[k][t, seqs[t].sel[0].to(device)].float()
                 t += 1
         terms = V2.batch_terms(readout.head(k), recs, text_probes, rng, device, gamma,
-                               stats if li == 0 else {key: 0 for key in stats})
+                               stats if li == 0 else {key: 0 for key in stats}, readout.cone is not None)
         l_sel = l_sel + torch.stack(terms).mean()
         if readout.family is not None:
             margin, weight = readout.family
@@ -276,6 +298,16 @@ def micro_step(model, extra, readout: Readout, mb, items, device, rng, gamma, st
                                           out.nodes[k][b].float(), smp["nodes"], q.steps, margin)
             if fterms:
                 l_sel = l_sel + weight * torch.stack(fterms).mean()
+        if readout.cone is not None:
+            cterms = []
+            for b, smp in enumerate(samples):
+                q = items[smp["item"]].queries[smp["query"]]
+                if smp["as_text"] or q.kind != "chain":
+                    continue
+                cterms += CN.level_terms(readout.head(k), out.nodes[k][b].float(), q.path, trees[b],
+                                         float(readout.cone["cone_margin"]), float(readout.cone["radius_margin"]))
+            if cterms:
+                l_sel = l_sel + float(readout.cone["level_weight"]) * torch.stack(cterms).mean()
         if readout.hier:
             # descend + root terms for every image query (text-only items train only their text probe, as in S2)
             hterms = []
@@ -291,9 +323,39 @@ def micro_step(model, extra, readout: Readout, mb, items, device, rng, gamma, st
     return l_sel, l_lm
 
 
+def level_chains(m: S2T.ImageMeta) -> int:
+    # chain queries of a training item that give the D52 level terms a pair (part node below its object node)
+    chains = [q for q in m.queries if q.kind == "chain" and q.path]
+    if not chains or m.parents is None:
+        return 0
+    tree = T.from_parents(m.parents)
+    return sum(any(tree.is_strict_descendant(int(v), int(u)) for u, v in zip(q.path[:-1], q.path[1:]))
+               for q in chains)
+
+
+def cone_rows(readout: Readout, layer: int, probe: torch.Tensor, states: torch.Tensor, q: S2T.Query) -> dict:
+    # where the points of one val query sit (D52): radii, the query's aperture, how many nodes its cone holds and,
+    # for a chain whose object and part both have a pool node at IoU >= 0.5, whether the part node lies farther
+    # out than the object node and inside its cone
+    h = readout.head(layer)
+    e, x = h.nodes(states), h.queries(probe)
+    rho = h.radius(e)
+    row = {"layer": layer, "kind": q.kind, "node_radius": float(rho.mean()), "node_radius_std": float(rho.std()),
+           "node_at_max_radius": float((rho >= h.r_max - 1e-6).double().mean()),
+           "query_radius": float(h.radius(x[:1])), "query_aperture_deg": float(torch.rad2deg(h.aperture(x[:1]))),
+           "nodes_inside": float((h.margins(x[:1], e) > 0).double().sum())}
+    if q.kind == "chain" and q.ious is not None and min(q.ious[0].max(), q.ious[1].max()) >= 0.5:
+        o, part = int(q.ious[0].argmax()), int(q.ious[1].argmax())
+        if o != part:
+            row["part_farther"] = float(rho[part] > rho[o])
+            row["part_in_object_cone"] = float(h.margins(e[o:o + 1], e[part:part + 1])[0, 0] > 0)
+    return row
+
+
 @torch.no_grad()
 def query_logits(model, readout: Readout, src: Source, m: S2T.ImageMeta, queries: list[S2T.Query], device: str,
-                 batch_size: int, layers: list[int] | None = None) -> list[dict[int, torch.Tensor]]:
+                 batch_size: int, layers: list[int] | None = None, geom: list | None = None
+                 ) -> list[dict[int, torch.Tensor]]:
     # per query and read-out layer the node logits, one row per <SEL>: shape (n_sel, n)
     layers = readout.layers if layers is None else layers
     out = []
@@ -306,6 +368,9 @@ def query_logits(model, readout: Readout, src: Source, m: S2T.ImageMeta, queries
         for b, s in enumerate(seqs):
             out.append({k: readout.node_logits(k, res.hidden[k][b, s.sel.to(device)].float(),
                                                res.nodes[k][b].float(), nb).float().cpu() for k in layers})
+            if geom is not None:
+                geom += [cone_rows(readout, k, res.hidden[k][b, s.sel.to(device)].float(), res.nodes[k][b].float(),
+                                   chunk[b]) for k in layers]
     return out
 
 
@@ -332,6 +397,7 @@ def val_success(model, readout, src, metas, device, world, batch_size) -> dict:
     model.eval()
     readout.eval()
     rows = []
+    geom = [] if readout.cone is not None else None
     for m in metas:
         if m.n == 0:
             for q in m.queries:
@@ -343,7 +409,7 @@ def val_success(model, readout, src, metas, device, world, batch_size) -> dict:
                     else:
                         rows.append({"qid": q.qid, "kind": q.kind, "layer": k, "sel_iou": 0.0, "best_iou": 0.0})
             continue
-        for q, lg in zip(m.queries, query_logits(model, readout, src, m, m.queries, device, batch_size)):
+        for q, lg in zip(m.queries, query_logits(model, readout, src, m, m.queries, device, batch_size, geom=geom)):
             for k in readout.layers:
                 if q.kind == "chain":
                     rows += chain_rows(q, lg[k], m.parents, k)
@@ -354,6 +420,14 @@ def val_success(model, readout, src, metas, device, world, batch_size) -> dict:
     model.train()
     readout.train()
     df = pd.DataFrame([r for part in S2T.gather(rows, world) for r in part])
+    geometry = {}
+    if geom is not None:
+        gdf = pd.DataFrame([r for part in S2T.gather(geom, world) for r in part])
+        for k, g in (gdf.groupby("layer") if len(gdf) else []):
+            stats = g.drop(columns=["layer", "kind"]).mean().dropna()
+            pairs = int(g["part_farther"].notna().sum()) if "part_farther" in g else 0
+            geometry[int(k)] = {**{name: float(v) for name, v in stats.items()}, "queries": int(len(g)),
+                                "chain_pairs": pairs}
     by_layer = {}
     for k, g in df.groupby("layer"):
         single = g[g.kind.isin(SINGLE_KINDS)]
@@ -371,7 +445,7 @@ def val_success(model, readout, src, metas, device, world, batch_size) -> dict:
                             "chains": int((g.kind == "chain_object").sum()), "anchor": anchor}
     best = max(by_layer, key=lambda k: (by_layer[k]["selector_success"], -k))   # ties: earlier layer
     return {"by_layer": by_layer, "best_layer": best, "selector_success": by_layer[best]["selector_success"],
-            "anchor": by_layer[best]["anchor"],
+            "anchor": by_layer[best]["anchor"], **({"cone_geometry": geometry} if geom is not None else {}),
             "conditioned_on": "a proposal with IoU >= 0.5 exists; argmax over C_single"}
 
 
@@ -509,7 +583,8 @@ def build(cfg: dict, c: dict, device: str, static: dict | None, n_nodes: int) ->
     mode, fam = D43.get(v) or D44.get(v) or ("", False)
     soft = TA.SoftTreeBias(model.config.text_config.num_hidden_layers) if mode.startswith("soft") else None
     family = (float(c["fam_margin"]), float(c["fam_weight"])) if fam else None
-    readout = Readout(d_model, c["readout_layers"], n_nodes, embed, v in HIER, soft, family).to(device)
+    cone = {**c["cone"], "kind": CONE[v]} if v in CONE else None
+    readout = Readout(d_model, c["readout_layers"], n_nodes, embed, v in HIER, soft, family, cone).to(device)
     if soft is not None:
         readout.soft.install(model)
     return model, processor, extra, readout
@@ -575,6 +650,10 @@ def main() -> None:
             rest, rest_counts = rest_meta(cfg, args.smoke)
             items += rest
             counts.update(rest_counts)
+    if c["variant"] in CONE:
+        counts["level_loss_chain_queries"] = sum(level_chains(m) for m in items)
+        if not counts["level_loss_chain_queries"]:
+            raise ProtocolError("cone variants supervise the radius on chain queries; the training items have none")
     counts["trees_built_for_no_target_items"] = add_missing_trees(items, props, cfg["proposals"]["node_dedup"], device)
     if not items:
         raise ProtocolError("no training items")
@@ -610,7 +689,7 @@ def main() -> None:
     ckpt_meta = {"variant": c["variant"], "readout_layers": c["readout_layers"], "n_nodes": n_nodes,
                  "d_model": model.config.text_config.hidden_size, "lora": c["lora"], "sel_id": extra["sel_id"],
                  "sel_init": extra["sel_init"], "qwen": cfg["models"]["qwen"], "smoke": args.smoke,
-                 "seed": c["seed"], "config_hash": canonical_hash(c), "pool": pool,
+                 "seed": c["seed"], "config_hash": canonical_hash(c), "pool": pool, "cone": c.get("cone"),
                  "pool_settings": {k: S3P.settings(cfg)[k] for k in ("instances_per_phrase", "max_instances",
                                                                      "dup_iou")} if pool else None}
 

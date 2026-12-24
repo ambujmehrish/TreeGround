@@ -31,6 +31,10 @@ def tae():
     return load_script("ta_eval")
 
 
+CONE = {"k": 0.1, "max_half_angle_deg": 60, "max_radius": 6.0, "scale_init": 4.0, "cone_margin": 0.05,
+        "radius_margin": 0.1, "level_weight": 1.0}
+
+
 def make(s2t, tat, tmp_path, variant, seed=0):
     items, props = build_scene(s2t, tmp_path)
     assert tat.add_missing_trees(items, props, 0.9, None) == 1          # the no-target item had no tree
@@ -41,7 +45,8 @@ def make(s2t, tat, tmp_path, variant, seed=0):
     embed = None if variant in tat.FLAT else TA.NodeEmbed(64, TA.embedding_rms(model), d_geom)
     soft = TA.SoftTreeBias(4) if mode.startswith("soft") else None
     family = (0.1, 1.0) if fam else None
-    readout = tat.Readout(64, LAYERS, 5, embed, variant in tat.HIER, soft, family)
+    cone = {**CONE, "kind": tat.CONE[variant]} if variant in tat.CONE else None
+    readout = tat.Readout(64, LAYERS, 5, embed, variant in tat.HIER, soft, family, cone)
     if soft is not None:
         soft.install(model)
     src = tat.Source({"proposals": {"node_dedup": 0.9}}, False, None, None, proc, extra["sel_id"], LABELS, variant, 0)
@@ -486,3 +491,49 @@ def test_8b_config_reads_the_4b_query_cache(tat, monkeypatch):
     assert tat.stage(check) == "ta_pool_full_8b_check" and check["ta"]["steps"] == 20
     t = load_config(root / "ta_test_pool_full_8b.yaml")
     assert t["ta"] == big["ta"] and t["models"]["qwen"] == big["models"]["qwen"]
+
+
+@pytest.mark.parametrize("variant", ["pool_cone_lorentz", "pool_cone_euclid"])
+def test_cone_training_step_and_val_geometry(s2t, tat, tmp_path, variant):
+    items, props, model, proc, extra, readout, src = make(s2t, tat, tmp_path, variant)
+    assert all(type(h).__name__ == "ConeHead" and h.kind == tat.CONE[variant] for h in readout.heads)
+    items = as_pool(s2t, tat, items)
+    c = {"batch_images": 3, "micro_batch": 3, "seed": 0, "text_only_fraction": 0.0, "steps": 4}
+    plan = s2t.plan(items, c, LABELS, 1, 0)
+    batches = tat.MicroBatches(plan, items, src)
+    chain = next(mb for mb in (batches[j] for j in range(len(plan)))
+                 if any(items[s["item"]].queries[s["query"]].kind == "chain" for s in mb["samples"]))
+    model.eval()
+    losses = {}
+    for w in (0.0, 1.0):
+        readout.cone["level_weight"] = w
+        with torch.no_grad():
+            losses[w] = float(tat.micro_step(model, extra, readout, chain, items, "cpu", np.random.default_rng(0),
+                                             2.0, {k: 0 for k in s2t.STAT_KEYS})[0])
+    assert losses[1.0] > losses[0.0]                                        # the level terms enter the loss
+    model.train()
+    l_sel, l_lm = tat.micro_step(model, extra, readout, chain, items, "cpu", np.random.default_rng(0), 2.0,
+                                 {k: 0 for k in s2t.STAT_KEYS})
+    (l_sel + l_lm).backward()
+    assert torch.isfinite(l_sel)
+    for h in readout.heads:
+        for net in (h.g, h.f):
+            grad = net.net[-1].weight.grad
+            assert grad[:-1].abs().sum() > 0 and torch.isfinite(grad).all()
+        assert h.g.net[-1].weight.grad[-1].abs().sum() > 0                  # the radius output is trained
+    metas = []
+    for m in items[:2]:
+        ious = np.zeros((2, m.n))
+        ious[0, 0], ious[1, m.n - 1] = 1.0, 1.0
+        qs = [s2t.Query(q.qid, q.kind, q.user, q.answer, [], None, ious if q.kind == "chain" else ious[0])
+              for q in m.queries]
+        metas.append(tat.PoolMeta(m.sha1, m.key, m.file, m.n, m.parents, None, None, None, qs, inst=m.inst))
+    res = tat.val_success(model, readout, src, metas, "cpu", 1, 2)
+    for k in LAYERS:
+        g = res["cone_geometry"][k]
+        h = readout.head(k)
+        assert h.r_min < g["node_radius"] < h.r_max and 0 < g["query_aperture_deg"] <= 60 + 1e-6
+        assert g["chain_pairs"] == 2 and 0 <= g["part_in_object_cone"] <= 1 and 0 <= g["part_farther"] <= 1
+    (tmp_path / "plain").mkdir()
+    plain = make(s2t, tat, tmp_path / "plain", "pool_soft")
+    assert "cone_geometry" not in tat.val_success(plain[2], plain[5], plain[6], metas, "cpu", 1, 2)

@@ -79,6 +79,8 @@ def load_trained(cfg: dict, c: dict, device: str, static: dict | None, smoke: bo
     ckpt, train_run = load_checkpoint(cfg, smoke)
     meta = ckpt["meta"]
     built = {**c, "lora": meta["lora"], "readout_layers": meta["readout_layers"]}
+    if meta.get("cone") is not None:
+        built["cone"] = meta["cone"]
     model, processor, extra, readout = TAT.build(cfg, built, device, static, meta["n_nodes"])
     if extra["sel_id"] != meta["sel_id"]:
         raise ProtocolError("<SEL> token id differs from the checkpoint")

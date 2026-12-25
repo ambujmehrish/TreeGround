@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-25a-cone-lorentz-train",
+ "what": "D52 cone read-out (lorentz): full training, 12000 steps (dev; checkpoint chosen on PACO val)",
+ "script": "q_gpu4.sbatch",
+ "env": {"TG_PY": "scripts/ta_train.py", "TG_ARGS": "--config configs/ta_pool_cone_lorentz.yaml"},
+ "sbatch": {"time": "24:00:00"},
+ "collect": true
+}

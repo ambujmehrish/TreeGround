@@ -1,0 +1,361 @@
+{
+  "accumulation": 1,
+  "anchor": "none",
+  "best_checkpoint": "best.pt",
+  "best_layer": 24,
+  "best_step": 20,
+  "best_val_selector_success": 0.03076923076923077,
+  "deviations": [
+    "D10",
+    "D21",
+    "D41",
+    "D43",
+    "D52",
+    "D44"
+  ],
+  "eval_curve": [
+    {
+      "anchor": "none",
+      "best_layer": 12,
+      "by_layer": {
+        "12": {
+          "anchor": "none",
+          "by_kind": {
+            "chain_object": 0.0,
+            "chain_part_hard": 0.0,
+            "chain_part_none": 0.0,
+            "chain_part_soft0.5": 0.0,
+            "chain_part_soft1": 0.0,
+            "chain_part_soft2": 0.0,
+            "chain_part_soft4": 0.0,
+            "object": 0.037037037037037035,
+            "part": 0.0
+          },
+          "chains": 62,
+          "covered_queries": 65,
+          "queries": 90,
+          "selector_success": 0.015384615384615385
+        },
+        "24": {
+          "anchor": "none",
+          "by_kind": {
+            "chain_object": 0.016129032258064516,
+            "chain_part_hard": 0.0,
+            "chain_part_none": 0.0,
+            "chain_part_soft0.5": 0.0,
+            "chain_part_soft1": 0.0,
+            "chain_part_soft2": 0.0,
+            "chain_part_soft4": 0.0,
+            "object": 0.0,
+            "part": 0.0
+          },
+          "chains": 62,
+          "covered_queries": 65,
+          "queries": 90,
+          "selector_success": 0.0
+        },
+        "36": {
+          "anchor": "none",
+          "by_kind": {
+            "chain_object": 0.0,
+            "chain_part_hard": 0.0,
+            "chain_part_none": 0.02631578947368421,
+            "chain_part_soft0.5": 0.0,
+            "chain_part_soft1": 0.0,
+            "chain_part_soft2": 0.0,
+            "chain_part_soft4": 0.0,
+            "object": 0.0,
+            "part": 0.0
+          },
+          "chains": 62,
+          "covered_queries": 65,
+          "queries": 90,
+          "selector_success": 0.0
+        }
+      },
+      "conditioned_on": "a proposal with IoU >= 0.5 exists; argmax over C_single",
+      "cone_geometry": {
+        "12": {
+          "chain_pairs": 33,
+          "node_at_max_radius": 0.0,
+          "node_radius": 0.46136640820887126,
+          "node_radius_std": 0.03796749150424464,
+          "nodes_inside": 0.0,
+          "part_farther": 0.6363636363636364,
+          "part_in_object_cone": 0.0,
+          "queries": 152,
+          "query_aperture_deg": 17.198931844526292,
+          "query_radius": 0.6782477232786848
+        },
+        "24": {
+          "chain_pairs": 33,
+          "node_at_max_radius": 0.0,
+          "node_radius": 1.1107207304915703,
+          "node_radius_std": 0.1335424411235049,
+          "nodes_inside": 0.0,
+          "part_farther": 0.36363636363636365,
+          "part_in_object_cone": 0.0,
+          "queries": 152,
+          "query_aperture_deg": 8.753447012031245,
+          "query_radius": 1.3266603424911196
+        },
+        "36": {
+          "chain_pairs": 33,
+          "node_at_max_radius": 0.0,
+          "node_radius": 1.1834077959519904,
+          "node_radius_std": 0.06830950674724225,
+          "nodes_inside": 0.0,
+          "part_farther": 0.5151515151515151,
+          "part_in_object_cone": 0.0,
+          "queries": 152,
+          "query_aperture_deg": 13.8892982790985,
+          "query_radius": 0.838102564051939
+        }
+      },
+      "selector_success": 0.015384615384615385,
+      "step": 0
+    },
+    {
+      "anchor": "none",
+      "best_layer": 12,
+      "by_layer": {
+        "12": {
+          "anchor": "none",
+          "by_kind": {
+            "chain_object": 0.0,
+            "chain_part_hard": 0.0,
+            "chain_part_none": 0.0,
+            "chain_part_soft0.5": 0.0,
+            "chain_part_soft1": 0.0,
+            "chain_part_soft2": 0.0,
+            "chain_part_soft4": 0.0,
+            "object": 0.037037037037037035,
+            "part": 0.0
+          },
+          "chains": 62,
+          "covered_queries": 65,
+          "queries": 90,
+          "selector_success": 0.015384615384615385
+        },
+        "24": {
+          "anchor": "none",
+          "by_kind": {
+            "chain_object": 0.0,
+            "chain_part_hard": 0.0,
+            "chain_part_none": 0.0,
+            "chain_part_soft0.5": 0.0,
+            "chain_part_soft1": 0.0,
+            "chain_part_soft2": 0.0,
+            "chain_part_soft4": 0.0,
+            "object": 0.0,
+            "part": 0.02631578947368421
+          },
+          "chains": 62,
+          "covered_queries": 65,
+          "queries": 90,
+          "selector_success": 0.015384615384615385
+        },
+        "36": {
+          "anchor": "none",
+          "by_kind": {
+            "chain_object": 0.016129032258064516,
+            "chain_part_hard": 0.0,
+            "chain_part_none": 0.0,
+            "chain_part_soft0.5": 0.0,
+            "chain_part_soft1": 0.0,
+            "chain_part_soft2": 0.0,
+            "chain_part_soft4": 0.0,
+            "object": 0.037037037037037035,
+            "part": 0.0
+          },
+          "chains": 62,
+          "covered_queries": 65,
+          "queries": 90,
+          "selector_success": 0.015384615384615385
+        }
+      },
+      "conditioned_on": "a proposal with IoU >= 0.5 exists; argmax over C_single",
+      "cone_geometry": {
+        "12": {
+          "chain_pairs": 33,
+          "node_at_max_radius": 0.0,
+          "node_radius": 0.7593271381958382,
+          "node_radius_std": 0.0711547642962726,
+          "nodes_inside": 0.0,
+          "part_farther": 0.5151515151515151,
+          "part_in_object_cone": 0.0,
+          "queries": 152,
+          "query_aperture_deg": 30.904173683350194,
+          "query_radius": 0.3900976692107929
+        },
+        "24": {
+          "chain_pairs": 33,
+          "node_at_max_radius": 0.0,
+          "node_radius": 1.9968612148731608,
+          "node_radius_std": 0.20217176178645282,
+          "nodes_inside": 0.0,
+          "part_farther": 0.5151515151515151,
+          "part_in_object_cone": 0.0,
+          "queries": 152,
+          "query_aperture_deg": 16.63369365793329,
+          "query_radius": 0.709114839437941
+        },
+        "36": {
+          "chain_pairs": 33,
+          "node_at_max_radius": 0.0,
+          "node_radius": 2.0156753631081235,
+          "node_radius_std": 0.1122403944034911,
+          "nodes_inside": 0.0,
+          "part_farther": 0.45454545454545453,
+          "part_in_object_cone": 0.0,
+          "queries": 152,
+          "query_aperture_deg": 23.91980348867959,
+          "query_radius": 0.4967613581686659
+        }
+      },
+      "selector_success": 0.015384615384615385,
+      "step": 10
+    },
+    {
+      "anchor": "none",
+      "best_layer": 24,
+      "by_layer": {
+        "12": {
+          "anchor": "none",
+          "by_kind": {
+            "chain_object": 0.0,
+            "chain_part_hard": 0.0,
+            "chain_part_none": 0.0,
+            "chain_part_soft0.5": 0.0,
+            "chain_part_soft1": 0.0,
+            "chain_part_soft2": 0.0,
+            "chain_part_soft4": 0.0,
+            "object": 0.0,
+            "part": 0.0
+          },
+          "chains": 62,
+          "covered_queries": 65,
+          "queries": 90,
+          "selector_success": 0.0
+        },
+        "24": {
+          "anchor": "none",
+          "by_kind": {
+            "chain_object": 0.0,
+            "chain_part_hard": 0.0,
+            "chain_part_none": 0.02631578947368421,
+            "chain_part_soft0.5": 0.0,
+            "chain_part_soft1": 0.0,
+            "chain_part_soft2": 0.0,
+            "chain_part_soft4": 0.0,
+            "object": 0.037037037037037035,
+            "part": 0.02631578947368421
+          },
+          "chains": 62,
+          "covered_queries": 65,
+          "queries": 90,
+          "selector_success": 0.03076923076923077
+        },
+        "36": {
+          "anchor": "hard",
+          "by_kind": {
+            "chain_object": 0.016129032258064516,
+            "chain_part_hard": 0.02631578947368421,
+            "chain_part_none": 0.0,
+            "chain_part_soft0.5": 0.02631578947368421,
+            "chain_part_soft1": 0.02631578947368421,
+            "chain_part_soft2": 0.02631578947368421,
+            "chain_part_soft4": 0.02631578947368421,
+            "object": 0.0,
+            "part": 0.0
+          },
+          "chains": 62,
+          "covered_queries": 65,
+          "queries": 90,
+          "selector_success": 0.0
+        }
+      },
+      "conditioned_on": "a proposal with IoU >= 0.5 exists; argmax over C_single",
+      "cone_geometry": {
+        "12": {
+          "chain_pairs": 33,
+          "node_at_max_radius": 0.0,
+          "node_radius": 2.1332037731513904,
+          "node_radius_std": 0.13324857290598513,
+          "nodes_inside": 0.0,
+          "part_farther": 0.5757575757575758,
+          "part_in_object_cone": 0.0,
+          "queries": 152,
+          "query_aperture_deg": 56.49898359386697,
+          "query_radius": 0.23985238176385856
+        },
+        "24": {
+          "chain_pairs": 33,
+          "node_at_max_radius": 0.0,
+          "node_radius": 3.296411266271907,
+          "node_radius_std": 0.13419095781591062,
+          "nodes_inside": 0.0,
+          "part_farther": 0.5454545454545454,
+          "part_in_object_cone": 0.0,
+          "queries": 152,
+          "query_aperture_deg": 52.34058585912068,
+          "query_radius": 0.25289381565983576
+        },
+        "36": {
+          "chain_pairs": 33,
+          "node_at_max_radius": 0.0,
+          "node_radius": 2.990524184146211,
+          "node_radius_std": 0.07316753419513386,
+          "nodes_inside": 0.0,
+          "part_farther": 0.3939393939393939,
+          "part_in_object_cone": 0.0,
+          "queries": 152,
+          "query_aperture_deg": 52.02834859107734,
+          "query_radius": 0.2539572449242689
+        }
+      },
+      "selector_success": 0.03076923076923077,
+      "step": 20
+    }
+  ],
+  "eval_images": 20,
+  "label": "dev",
+  "pool": true,
+  "selection": "PACO val fixed subset, single-step selector success, best over steps and read-out layers",
+  "smoke": false,
+  "sources": {
+    "grefcoco_train": 0.2,
+    "paco_train": 0.6,
+    "pascal_part_train": 0.2
+  },
+  "training_exclusions": {
+    "grefcoco_train_pool:absent": 17377,
+    "grefcoco_train_pool:instances": 221324,
+    "grefcoco_train_pool:proposal_failures": 1519,
+    "grefcoco_train_pool:queries": 170792,
+    "grefcoco_train_pool:training_items": 32728,
+    "level_loss_chain_queries": 31765,
+    "paco_train_pool:instances": 73877,
+    "paco_train_pool:proposal_failures": 8606,
+    "paco_train_pool:queries": 35777,
+    "paco_train_pool:training_items": 6636,
+    "paco_train_pool:unreachable_chains": 8957,
+    "pascal_part_train_pool:instances": 82122,
+    "pascal_part_train_pool:proposal_failures": 8062,
+    "pascal_part_train_pool:queries": 42338,
+    "pascal_part_train_pool:training_items": 3809,
+    "pascal_part_train_pool:unreachable_chains": 8227,
+    "trees_built_for_no_target_items": 0
+  },
+  "training_items": 43173,
+  "v1_gate": {
+    "below_v1_gate": true,
+    "deviation": "D2",
+    "v1_feasible_path_coverage": 0.4982359858878871,
+    "v1_gate_passed": false,
+    "v1_part_recall": 0.40896114578797116,
+    "v1_run": "20261022T074517344153Z_43208246"
+  },
+  "variant": "pool_cone_euclid",
+  "world_size": 4
+}

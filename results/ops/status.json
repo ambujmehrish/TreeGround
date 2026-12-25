@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 13
+   "PENDING": 11,
+   "RUNNING": 2
   },
   "ended_24h": [
    {
@@ -48,26 +49,6 @@
   "squeue": [
    {
     "elapsed": "0:00",
-    "jobid": "275525",
-    "name": "q_2026-12-24a-cone-lorentz-check",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "275524",
-    "name": "q_2026-12-24a-cone-euclid-check",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:00:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "242760",
     "name": "ablev",
     "nodes": "1",
@@ -88,16 +69,6 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "274023_[4]",
-    "name": "pmrlrel",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:30:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "274090_[0]",
     "name": "bbauth",
     "nodes": "1",
@@ -105,6 +76,16 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "274023_[4]",
+    "name": "pmrlrel",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:30:00"
    },
    {
     "elapsed": "0:00",
@@ -165,6 +146,26 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1-00:00:00"
+   },
+   {
+    "elapsed": "5:20",
+    "jobid": "275525",
+    "name": "q_2026-12-24a-cone-lorentz-check",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn2579",
+    "start": "2026-12-25T05:37:58",
+    "state": "RUNNING",
+    "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "5:20",
+    "jobid": "275524",
+    "name": "q_2026-12-24a-cone-euclid-check",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn2814",
+    "start": "2026-12-25T05:37:58",
+    "state": "RUNNING",
+    "time_limit": "1:00:00"
    },
    {
     "elapsed": "0:00",
@@ -15841,7 +15842,7 @@
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "PENDING"
+    "RUNNING"
    ],
    "submit_error": null,
    "submitted": 1798102376.3093574,
@@ -15856,12 +15857,12 @@
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "PENDING"
+    "RUNNING"
    ],
    "submit_error": null,
    "submitted": 1798102380.9996068,
    "waiting_for": null
   }
  },
- "updated": 1798173132.3010814
+ "updated": 1798173798.908079
 }

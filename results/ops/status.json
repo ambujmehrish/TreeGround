@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 11
+   "PENDING": 11,
+   "RUNNING": 2
   },
   "ended_24h": [
    {
@@ -84,16 +85,6 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "274090_[0]",
-    "name": "bbauth",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:00:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "274023_[4]",
     "name": "pmrlrel",
     "nodes": "1",
@@ -101,6 +92,16 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:30:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "274090_[0]",
+    "name": "bbauth",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:00:00"
    },
    {
     "elapsed": "0:00",
@@ -114,16 +115,6 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "274094_[2]",
-    "name": "pmrlrel",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:30:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "229194",
     "name": "fact-wavedec",
     "nodes": "1",
@@ -131,6 +122,16 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1-00:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "274094_[2]",
+    "name": "pmrlrel",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:30:00"
    },
    {
     "elapsed": "0:00",
@@ -163,6 +164,26 @@
     "time_limit": "1-00:00:00"
    },
    {
+    "elapsed": "15:27",
+    "jobid": "340490",
+    "name": "q_2026-12-25a-cone-lorentz-train",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn0658",
+    "start": "2026-12-25T07:22:52",
+    "state": "RUNNING",
+    "time_limit": "1-00:00:00"
+   },
+   {
+    "elapsed": "15:27",
+    "jobid": "340487",
+    "name": "q_2026-12-25a-cone-euclid-train",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn0850",
+    "start": "2026-12-25T07:22:52",
+    "state": "RUNNING",
+    "time_limit": "1-00:00:00"
+   },
+   {
     "elapsed": "0:00",
     "jobid": "273807",
     "name": "analyze_dumps",
@@ -176,7 +197,9 @@
  },
  "queue": [
   "2026-12-24a-cone-euclid-check",
-  "2026-12-24a-cone-lorentz-check"
+  "2026-12-24a-cone-lorentz-check",
+  "2026-12-25a-cone-euclid-train",
+  "2026-12-25a-cone-lorentz-train"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -15857,7 +15880,37 @@
    "submit_error": null,
    "submitted": 1798102380.9996068,
    "waiting_for": null
+  },
+  "2026-12-25a-cone-euclid-train": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "340487",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798178504.334395,
+   "waiting_for": null
+  },
+  "2026-12-25a-cone-lorentz-train": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "340490",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798178505.4491887,
+   "waiting_for": null
   }
  },
- "updated": 1798176935.4182024
+ "updated": 1798180699.76833
 }

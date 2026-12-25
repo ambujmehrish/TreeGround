@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 11,
-   "RUNNING": 2
+   "PENDING": 11
   },
   "ended_24h": [
    {
@@ -35,6 +34,22 @@
     "exit": "0:0",
     "jobid": "274118",
     "name": "data_age",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:08:48",
+    "end": "2026-12-25T05:46:46",
+    "exit": "0:0",
+    "jobid": "275524",
+    "name": "q_2026-12-24a-cone-euclid-check",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:08:48",
+    "end": "2026-12-25T05:46:46",
+    "exit": "0:0",
+    "jobid": "275525",
+    "name": "q_2026-12-24a-cone-lorentz-check",
     "state": "COMPLETED"
    },
    {
@@ -146,26 +161,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1-00:00:00"
-   },
-   {
-    "elapsed": "5:20",
-    "jobid": "275525",
-    "name": "q_2026-12-24a-cone-lorentz-check",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn2579",
-    "start": "2026-12-25T05:37:58",
-    "state": "RUNNING",
-    "time_limit": "1:00:00"
-   },
-   {
-    "elapsed": "5:20",
-    "jobid": "275524",
-    "name": "q_2026-12-24a-cone-euclid-check",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn2814",
-    "start": "2026-12-25T05:37:58",
-    "state": "RUNNING",
-    "time_limit": "1:00:00"
    },
    {
     "elapsed": "0:00",
@@ -15834,35 +15829,35 @@
    "waiting_for": null
   },
   "2026-12-24a-cone-euclid-check": {
-   "collected": null,
+   "collected": 1798174101.782725,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798174101.7827246,
    "invalid": null,
    "jobid": "275524",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798102376.3093574,
    "waiting_for": null
   },
   "2026-12-24a-cone-lorentz-check": {
-   "collected": null,
+   "collected": 1798174127.371103,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798174127.3711,
    "invalid": null,
    "jobid": "275525",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798102380.9996068,
    "waiting_for": null
   }
  },
- "updated": 1798173798.908079
+ "updated": 1798176935.4182024
 }

@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 7
+   "PENDING": 11
   },
   "ended_24h": [
    {
@@ -98,6 +98,16 @@
    },
    {
     "elapsed": "0:00",
+    "jobid": "397836",
+    "name": "q_2026-12-26a-val-errors-softfam",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:30:00"
+   },
+   {
+    "elapsed": "0:00",
     "jobid": "273811_[2-3]",
     "name": "pmrlrel",
     "nodes": "1",
@@ -148,6 +158,16 @@
    },
    {
     "elapsed": "0:00",
+    "jobid": "397600",
+    "name": "ablev",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:15:00"
+   },
+   {
+    "elapsed": "0:00",
     "jobid": "274094_[2]",
     "name": "pmrlrel",
     "nodes": "1",
@@ -155,6 +175,26 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:30:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "397604",
+    "name": "analyze_dumps",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "30:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "397602",
+    "name": "preserve",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "2:00:00"
    }
   ]
  },
@@ -162,7 +202,8 @@
   "2026-12-24a-cone-euclid-check",
   "2026-12-24a-cone-lorentz-check",
   "2026-12-25a-cone-euclid-train",
-  "2026-12-25a-cone-lorentz-train"
+  "2026-12-25a-cone-lorentz-train",
+  "2026-12-26a-val-errors-softfam"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -15873,7 +15914,22 @@
    "submit_error": null,
    "submitted": 1798178505.4491887,
    "waiting_for": null
+  },
+  "2026-12-26a-val-errors-softfam": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "397836",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798269481.9131675,
+   "waiting_for": null
   }
  },
- "updated": 1798266616.652248
+ "updated": 1798270423.1234252
 }

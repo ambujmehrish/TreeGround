@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 11
+   "PENDING": 10,
+   "RUNNING": 1
   },
   "ended_24h": [
    {
@@ -88,16 +89,6 @@
   "squeue": [
    {
     "elapsed": "0:00",
-    "jobid": "229194",
-    "name": "fact-wavedec",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1-00:00:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "397836",
     "name": "q_2026-12-26a-val-errors-softfam",
     "nodes": "1",
@@ -162,7 +153,7 @@
     "name": "ablev",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2026-12-26T15:58:42",
     "state": "PENDING",
     "time_limit": "1:15:00"
    },
@@ -175,6 +166,16 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:30:00"
+   },
+   {
+    "elapsed": "33:44",
+    "jobid": "229194",
+    "name": "fact-wavedec",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn3245",
+    "start": "2026-12-26T15:24:58",
+    "state": "RUNNING",
+    "time_limit": "1-00:00:00"
    },
    {
     "elapsed": "0:00",
@@ -15931,5 +15932,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798293347.349016
+ "updated": 1798297122.5584207
 }

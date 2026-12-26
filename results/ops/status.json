@@ -1,24 +1,87 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 11,
-   "RUNNING": 2
+   "PENDING": 7
   },
   "ended_24h": [
    {
-    "elapsed": "00:08:48",
-    "end": "2026-12-25T05:46:46",
+    "elapsed": "00:00:45",
+    "end": "2026-12-26T04:29:17",
+    "exit": "3:0",
+    "jobid": "242760",
+    "name": "ablev",
+    "state": "FAILED"
+   },
+   {
+    "elapsed": "00:03:14",
+    "end": "2026-12-26T04:33:23",
     "exit": "0:0",
-    "jobid": "275524",
-    "name": "q_2026-12-24a-cone-euclid-check",
+    "jobid": "273807",
+    "name": "analyze_dumps",
     "state": "COMPLETED"
    },
    {
-    "elapsed": "00:08:48",
-    "end": "2026-12-25T05:46:46",
+    "elapsed": "00:09:33",
+    "end": "2026-12-26T04:44:21",
     "exit": "0:0",
-    "jobid": "275525",
-    "name": "q_2026-12-24a-cone-lorentz-check",
+    "jobid": "273811_0",
+    "name": "pmrlrel",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:09:44",
+    "end": "2026-12-26T04:47:37",
+    "exit": "0:0",
+    "jobid": "273811_1",
+    "name": "pmrlrel",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:26:48",
+    "end": "2026-12-26T05:07:44",
+    "exit": "0:0",
+    "jobid": "274090_0",
+    "name": "bbauth",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:24:51",
+    "end": "2026-12-26T05:05:47",
+    "exit": "0:0",
+    "jobid": "274102_0",
+    "name": "anetaudio",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:23:36",
+    "end": "2026-12-26T05:04:32",
+    "exit": "0:0",
+    "jobid": "274102_1",
+    "name": "anetaudio",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:23:53",
+    "end": "2026-12-26T05:08:46",
+    "exit": "0:0",
+    "jobid": "274102_2",
+    "name": "anetaudio",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "15:59:16",
+    "end": "2026-12-25T23:22:08",
+    "exit": "0:0",
+    "jobid": "340487",
+    "name": "q_2026-12-25a-cone-euclid-train",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "16:01:06",
+    "end": "2026-12-25T23:23:58",
+    "exit": "0:0",
+    "jobid": "340490",
+    "name": "q_2026-12-25a-cone-lorentz-train",
     "state": "COMPLETED"
    }
   ],
@@ -35,17 +98,7 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "242760",
-    "name": "ablev",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:15:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "273811_[0-3]",
+    "jobid": "273811_[2-3]",
     "name": "pmrlrel",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
@@ -62,26 +115,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:30:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "274090_[0]",
-    "name": "bbauth",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "274102_[0-2]",
-    "name": "anetaudio",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:15:00"
    },
    {
     "elapsed": "0:00",
@@ -122,36 +155,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:30:00"
-   },
-   {
-    "elapsed": "15:59:02",
-    "jobid": "340490",
-    "name": "q_2026-12-25a-cone-lorentz-train",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn0658",
-    "start": "2026-12-25T07:22:52",
-    "state": "RUNNING",
-    "time_limit": "1-00:00:00"
-   },
-   {
-    "elapsed": "15:59:02",
-    "jobid": "340487",
-    "name": "q_2026-12-25a-cone-euclid-train",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn0850",
-    "start": "2026-12-25T07:22:52",
-    "state": "RUNNING",
-    "time_limit": "1-00:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "273807",
-    "name": "analyze_dumps",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "30:00"
    }
   ]
  },
@@ -15842,35 +15845,35 @@
    "waiting_for": null
   },
   "2026-12-25a-cone-euclid-train": {
-   "collected": null,
+   "collected": 1798237617.3195312,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798237617.3195302,
    "invalid": null,
    "jobid": "340487",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798178504.334395,
    "waiting_for": null
   },
   "2026-12-25a-cone-lorentz-train": {
-   "collected": null,
+   "collected": 1798237644.821383,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798237644.8213801,
    "invalid": null,
    "jobid": "340490",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798178505.4491887,
    "waiting_for": null
   }
  },
- "updated": 1798237314.4809217
+ "updated": 1798266616.652248
 }

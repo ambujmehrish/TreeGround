@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-26a-val-errors-softfam",
+ "what": "ADD (pool_soft_fam) wrong picks on its PACO val pools by tree relation to the best mask (dev diagnostic, nothing tuned)",
+ "script": "q_gpu4.sbatch",
+ "env": {"TG_PY": "scripts/ta_val_errors.py", "TG_ARGS": "--config configs/ta_pool_soft_fam.yaml"},
+ "sbatch": {"time": "01:30:00"},
+ "collect": true
+}

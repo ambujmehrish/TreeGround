@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 9
+   "PENDING": 10
   },
   "ended_24h": [
    {
@@ -22,6 +22,16 @@
    }
   ],
   "squeue": [
+   {
+    "elapsed": "0:00",
+    "jobid": "474652",
+    "name": "q_2026-12-27a-pool-union",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:30:00"
+   },
    {
     "elapsed": "0:00",
     "jobid": "273811_[2-3]",
@@ -119,7 +129,8 @@
   "2026-12-24a-cone-lorentz-check",
   "2026-12-25a-cone-euclid-train",
   "2026-12-25a-cone-lorentz-train",
-  "2026-12-26a-val-errors-softfam"
+  "2026-12-26a-val-errors-softfam",
+  "2026-12-27a-pool-union"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -15845,7 +15856,22 @@
    "submit_error": null,
    "submitted": 1798269481.9131675,
    "waiting_for": null
+  },
+  "2026-12-27a-pool-union": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "474652",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798397205.5725548,
+   "waiting_for": null
   }
  },
- "updated": 1798394682.2201796
+ "updated": 1798398434.7060063
 }

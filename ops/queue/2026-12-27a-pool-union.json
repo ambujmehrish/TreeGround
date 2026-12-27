@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-27a-pool-union",
+ "what": "oracle on the PACO val pools: target matched by one mask, a union of up to 3, a mask minus a descendant, and the uncapped nodes (dev diagnostic, no model scored)",
+ "script": "q_gpu4.sbatch",
+ "env": {"TG_PY": "scripts/ta_pool_union.py", "TG_ARGS": "--config configs/ta_pool_soft_fam.yaml"},
+ "sbatch": {"time": "01:30:00"},
+ "collect": true
+}

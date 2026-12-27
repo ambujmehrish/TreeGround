@@ -1,10 +1,17 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 9,
-   "RUNNING": 1
+   "PENDING": 9
   },
   "ended_24h": [
+   {
+    "elapsed": "1-00:03:25",
+    "end": "2026-12-27T15:28:23",
+    "exit": "0:0",
+    "jobid": "229194",
+    "name": "fact-wavedec",
+    "state": "TIMEOUT"
+   },
    {
     "elapsed": "00:09:49",
     "end": "2026-12-27T06:35:33",
@@ -47,6 +54,16 @@
    },
    {
     "elapsed": "0:00",
+    "jobid": "229195",
+    "name": "fact-wavedec",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1-00:00:00"
+   },
+   {
+    "elapsed": "0:00",
     "jobid": "229199",
     "name": "fact-eval-base",
     "nodes": "1",
@@ -67,16 +84,6 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "229195",
-    "name": "fact-wavedec",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1-00:00:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "274094_[2]",
     "name": "pmrlrel",
     "nodes": "1",
@@ -84,16 +91,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:30:00"
-   },
-   {
-    "elapsed": "18:20:00",
-    "jobid": "229194",
-    "name": "fact-wavedec",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn3245",
-    "start": "2026-12-26T15:24:58",
-    "state": "RUNNING",
-    "time_limit": "1-00:00:00"
    },
    {
     "elapsed": "0:00",
@@ -15850,5 +15847,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798361098.4690301
+ "updated": 1798394682.2201796
 }

@@ -1,0 +1,94 @@
+{
+  "by_kind": {
+    "object": {
+      "chance_tree_relation": {
+        "ancestor": 0.0145,
+        "descendant": 0.0562,
+        "same_subtree": 0.099,
+        "sibling": 0.0017,
+        "unrelated": 0.8285
+      },
+      "covered": 658,
+      "queries": 673,
+      "success_if_covered": 0.9376899696048632,
+      "wrong": 41,
+      "wrong_pick_overlap_relation": {
+        "elsewhere": 0.3171,
+        "near_duplicate": 0.2195,
+        "partial_overlap": 0.1951,
+        "too_big": 0.122,
+        "too_small": 0.1463
+      },
+      "wrong_pick_tree_hops_median": 5.0,
+      "wrong_pick_tree_relation": {
+        "ancestor": 0.1951,
+        "descendant": 0.3415,
+        "same_subtree": 0.0976,
+        "unrelated": 0.3659
+      }
+    },
+    "part": {
+      "chance_tree_relation": {
+        "ancestor": 0.0253,
+        "descendant": 0.0164,
+        "same_subtree": 0.1163,
+        "sibling": 0.0029,
+        "unrelated": 0.8391
+      },
+      "covered": 997,
+      "queries": 1615,
+      "success_if_covered": 0.8014042126379137,
+      "wrong": 198,
+      "wrong_pick_overlap_relation": {
+        "elsewhere": 0.3384,
+        "near_duplicate": 0.1364,
+        "partial_overlap": 0.2677,
+        "too_big": 0.1313,
+        "too_small": 0.1263
+      },
+      "wrong_pick_tree_hops_median": 4.0,
+      "wrong_pick_tree_relation": {
+        "ancestor": 0.2172,
+        "descendant": 0.2172,
+        "same_subtree": 0.3788,
+        "sibling": 0.0455,
+        "unrelated": 0.1414
+      }
+    }
+  },
+  "chance_tree_relation": {
+    "ancestor": 0.0234,
+    "descendant": 0.0233,
+    "same_subtree": 0.1133,
+    "sibling": 0.0027,
+    "unrelated": 0.8373
+  },
+  "checkpoint_step": 11000,
+  "checkpoint_val_selector_success": 0.8561933534743202,
+  "covered": 1655,
+  "label": "dev",
+  "layer": 36,
+  "pick": "flat argmax over the pool (ta_train.val_success)",
+  "queries": 2288,
+  "smoke": false,
+  "split": "PACO-LVIS val pools of ta_train (same images, same seed)",
+  "stage": "ta_pool_soft_fam",
+  "success_if_covered": 0.8555891238670695,
+  "variant": "pool_soft_fam",
+  "wrong": 239,
+  "wrong_pick_overlap_relation": {
+    "elsewhere": 0.3347,
+    "near_duplicate": 0.1506,
+    "partial_overlap": 0.2552,
+    "too_big": 0.1297,
+    "too_small": 0.1297
+  },
+  "wrong_pick_tree_hops_median": 4.0,
+  "wrong_pick_tree_relation": {
+    "ancestor": 0.2134,
+    "descendant": 0.2385,
+    "same_subtree": 0.3305,
+    "sibling": 0.0377,
+    "unrelated": 0.1799
+  }
+}

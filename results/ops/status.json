@@ -1,21 +1,11 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 10,
-   "RUNNING": 1
+   "PENDING": 9,
+   "RUNNING": 2
   },
   "ended_24h": [],
   "squeue": [
-   {
-    "elapsed": "0:00",
-    "jobid": "397836",
-    "name": "q_2026-12-26a-val-errors-softfam",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:30:00"
-   },
    {
     "elapsed": "0:00",
     "jobid": "273811_[2-3]",
@@ -87,7 +77,7 @@
     "time_limit": "1:30:00"
    },
    {
-    "elapsed": "14:08:39",
+    "elapsed": "15:06:19",
     "jobid": "229194",
     "name": "fact-wavedec",
     "nodes": "1",
@@ -95,6 +85,16 @@
     "start": "2026-12-26T15:24:58",
     "state": "RUNNING",
     "time_limit": "1-00:00:00"
+   },
+   {
+    "elapsed": "5:33",
+    "jobid": "397836",
+    "name": "q_2026-12-26a-val-errors-softfam",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn3302",
+    "start": "2026-12-27T06:25:44",
+    "state": "RUNNING",
+    "time_limit": "1:30:00"
    },
    {
     "elapsed": "0:00",
@@ -15844,12 +15844,12 @@
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "PENDING"
+    "RUNNING"
    ],
    "submit_error": null,
    "submitted": 1798269481.9131675,
    "waiting_for": null
   }
  },
- "updated": 1798346017.4505744
+ "updated": 1798349477.303204
 }

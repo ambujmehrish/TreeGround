@@ -1112,6 +1112,22 @@ PROPOSED_DEVIATIONS = [
                   "placed the query in a cone (stored D24 diagnostics); user decisions 2026-12-24",
         "expected_impact": "two new training runs and their evaluations; no existing run or result changes",
     },
+    {
+        "id": "D53",
+        "spec_section": "follow-up study (not part of the submitted paper): answer policy on top of the frozen selector",
+        "change": "a small policy head on the frozen pool_soft_fam model's single pass. The episode starts on the "
+                  "model's pick and takes at most 3 actions: zoom out (parent), zoom in (a child), widen (join "
+                  "another node), narrow (subtract a node below the anchor), stop; stopping at once is the model's "
+                  "own answer. Reward: IoU of the final answer minus IoU of the pick, with a small cost per step. "
+                  "Arms: flat and Lorentz policy geometry, and a supervised head imitating the greedy oracle. "
+                  "No second LLM pass and no new SAM 3 run; restoring nodes removed by the D4 cap is not an action. "
+                  "First step: scripts/ta_policy_ceiling.py, the ceiling of this action space from the model's "
+                  "picks on PACO val",
+        "reason": "stored val diagnostics: 82% of wrong picks lie in the right object's subtree "
+                  "(ta_val_errors), and joining or subtracting pool nodes raises the reachable targets from 72.3% "
+                  "to 78.0% against 74.3% for restoring the capped nodes (ta_pool_union); user decision 2026-12-28",
+        "expected_impact": "new diagnostics and training runs; no existing run or result changes",
+    },
 ]
 
 

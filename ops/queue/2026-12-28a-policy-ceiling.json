@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-28a-policy-ceiling",
+ "what": "D53 first diagnostic: ceiling of zoom / widen / narrow within 3 steps from ADD's own picks on its PACO val pools (dev, nothing trained)",
+ "script": "q_gpu4.sbatch",
+ "env": {"TG_PY": "scripts/ta_policy_ceiling.py", "TG_ARGS": "--config configs/ta_pool_soft_fam.yaml"},
+ "sbatch": {"time": "02:00:00"},
+ "collect": true
+}

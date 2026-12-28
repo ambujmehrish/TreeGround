@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 9,
-   "RUNNING": 1
+   "PENDING": 9
   },
   "ended_24h": [
    {
@@ -19,6 +18,14 @@
     "exit": "0:0",
     "jobid": "397836",
     "name": "q_2026-12-26a-val-errors-softfam",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:09:08",
+    "end": "2026-12-28T04:20:05",
+    "exit": "0:0",
+    "jobid": "474652",
+    "name": "q_2026-12-27a-pool-union",
     "state": "COMPLETED"
    }
   ],
@@ -91,16 +98,6 @@
     "reason_or_nodelist": "(Dependency)",
     "start": "N/A",
     "state": "PENDING",
-    "time_limit": "1:30:00"
-   },
-   {
-    "elapsed": "4:12",
-    "jobid": "474652",
-    "name": "q_2026-12-27a-pool-union",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn3437",
-    "start": "2026-12-28T04:10:57",
-    "state": "RUNNING",
     "time_limit": "1:30:00"
    },
    {
@@ -15859,20 +15856,20 @@
    "waiting_for": null
   },
   "2026-12-27a-pool-union": {
-   "collected": null,
+   "collected": 1798428013.3108144,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798428013.3108134,
    "invalid": null,
    "jobid": "474652",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798397205.5725548,
    "waiting_for": null
   }
  },
- "updated": 1798427709.759
+ "updated": 1798428684.3026652
 }

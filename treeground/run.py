@@ -1114,18 +1114,22 @@ PROPOSED_DEVIATIONS = [
     },
     {
         "id": "D53",
-        "spec_section": "follow-up study (not part of the submitted paper): answer policy on top of the frozen selector",
-        "change": "a small policy head on the frozen pool_soft_fam model's single pass. The episode starts on the "
-                  "model's pick and takes at most 3 actions: zoom out (parent), zoom in (a child), widen (join "
-                  "another node), narrow (subtract a node below the anchor), stop; stopping at once is the model's "
-                  "own answer. Reward: IoU of the final answer minus IoU of the pick, with a small cost per step. "
-                  "Arms: flat and Lorentz policy geometry, and a supervised head imitating the greedy oracle. "
-                  "No second LLM pass and no new SAM 3 run; restoring nodes removed by the D4 cap is not an action. "
-                  "First step: scripts/ta_policy_ceiling.py, the ceiling of this action space from the model's "
-                  "picks on PACO val",
+        "spec_section": "follow-up study (not part of the submitted paper): composed answers trained on expected IoU",
+        "change": "amended 2026-12-28. An answer is one pool node, the join of two nodes, or one node minus "
+                  "another; the policy factorises as first node, operation (stop, join, subtract), second node, "
+                  "all read from the model's single pass. The IoU of every answer with the target comes in closed "
+                  "form from pairwise node overlaps, so the training objective is the exact expected IoU of the "
+                  "policy (policy gradient with the expectation summed out; derivation in "
+                  "paper/icml/exact_policy_gradient_appendix.tex). Arms: exact and sampled (REINFORCE, same "
+                  "policy and rewards) training, each with a flat and a Lorentz parametrisation of the second-node "
+                  "factor; the frozen pool_soft_fam model is the reference and the special case that always "
+                  "stops. No second LLM pass and no new SAM 3 run; nodes removed by the D4 cap are not used. "
+                  "Replaces the step-wise episode (zoom out, zoom in, widen, narrow, stop) of the first version, "
+                  "whose action-space ceiling is measured by scripts/ta_policy_ceiling.py",
         "reason": "stored val diagnostics: 82% of wrong picks lie in the right object's subtree "
-                  "(ta_val_errors), and joining or subtracting pool nodes raises the reachable targets from 72.3% "
-                  "to 78.0% against 74.3% for restoring the capped nodes (ta_pool_union); user decision 2026-12-28",
+                  "(ta_val_errors); joining or subtracting pool nodes raises the reachable targets from 72.3% to "
+                  "78.0% against 74.3% for restoring the capped nodes, and a third node adds 0.6 points "
+                  "(ta_pool_union); user decisions 2026-12-28",
         "expected_impact": "new diagnostics and training runs; no existing run or result changes",
     },
 ]

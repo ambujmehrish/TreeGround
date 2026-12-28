@@ -1,0 +1,181 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,xcolor}
+\usepackage[colorlinks,allcolors=blue!55!black]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\IoU}{\operatorname{IoU}}
+\newcommand{\stp}{\mathrm{stop}}
+\newcommand{\join}{\mathrm{join}}
+\newcommand{\sub}{\mathrm{sub}}
+\setlist{itemsep=2pt,topsep=4pt}
+\title{Appendix: Policy Gradient with an Exact Expectation\\[4pt]
+\large Composed mask answers over a fixed pool --- working document}
+\author{Extension of \emph{Ask, Don't Draw} (ADD)}
+\date{Version of 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Setting}
+
+An image has a fixed pool of masks $m_1,\dots,m_n\subseteq\Omega$, where $\Omega$ is the set of pixels, and a query
+has a target mask $g\subseteq\Omega$. The pool comes from a frozen segmenter and does not depend on the trainable
+parameters $\theta$.
+
+\paragraph{Answers.} An answer is $y=(i,o,j)$ with a first mask $i$, an operation
+$o\in\{\stp,\join,\sub\}$ and, unless $o=\stp$, a second mask $j\neq i$. Its mask is
+\begin{equation}
+A(i,\stp)=m_i,\qquad A(i,\join,j)=m_i\cup m_j,\qquad A(i,\sub,j)=m_i\setminus m_j .
+\end{equation}
+The answer space $\cY$ is finite, with $|\cY|=n+2n(n-1)$ elements.
+
+\paragraph{Policy.} One forward pass of the model gives three sets of logits and the policy factorises as
+\begin{equation}\label{eq:policy}
+\pi_\theta(y)=\pi_1(i)\,\pi_2(o\mid i)\,\pi_3(j\mid i,o),
+\end{equation}
+where $\pi_1=\operatorname{softmax}(z_1)$ over the $n$ masks, $\pi_2(\cdot\mid i)=\operatorname{softmax}(z_2(i,\cdot))$
+over the three operations, and $\pi_3(\cdot\mid i,o)=\operatorname{softmax}(z_3(i,o,\cdot))$ over the masks $j\neq i$.
+For $o=\stp$ the last factor is absent (equal to one).
+
+\paragraph{Reward.} $R(y)=\IoU(A(y),g)=|A(y)\cap g|\,/\,|A(y)\cup g|$, with $R(y)=0$ when the union is empty.
+It does not depend on $\theta$.
+
+\section{The reward of every answer in closed form}
+
+\begin{lemma}\label{lem:reward}
+Let $a_i=|m_i|$, $t_i=|m_i\cap g|$, $c_{ij}=|m_i\cap m_j|$, $d_{ij}=|m_i\cap m_j\cap g|$ and $G=|g|$. Write
+$I(y)=|A(y)\cap g|$ and $S(y)=|A(y)|$. Then
+\begin{align}
+I(i,\stp)&=t_i, & S(i,\stp)&=a_i,\\
+I(i,\join,j)&=t_i+t_j-d_{ij}, & S(i,\join,j)&=a_i+a_j-c_{ij},\\
+I(i,\sub,j)&=t_i-d_{ij}, & S(i,\sub,j)&=a_i-c_{ij},
+\end{align}
+and $R(y)=I(y)\,/\,\bigl(S(y)+G-I(y)\bigr)$.
+\end{lemma}
+\begin{proof}
+For the join, $|m_i\cup m_j|=a_i+a_j-c_{ij}$ by inclusion--exclusion, and the same identity applied to
+$m_i\cap g$ and $m_j\cap g$ gives $|(m_i\cup m_j)\cap g|=t_i+t_j-d_{ij}$. For the difference,
+$m_i=(m_i\setminus m_j)\,\dot\cup\,(m_i\cap m_j)$ gives $|m_i\setminus m_j|=a_i-c_{ij}$, and intersecting with $g$
+gives $t_i-d_{ij}$. Finally $|A\cup g|=|A|+|g|-|A\cap g|$.
+\end{proof}
+
+With the masks as a binary matrix $M\in\{0,1\}^{n\times|\Omega|}$ and $g\in\{0,1\}^{|\Omega|}$,
+\begin{equation}
+a=M\mathbf{1},\qquad t=Mg,\qquad C=MM^{\top},\qquad D=M\operatorname{diag}(g)M^{\top},
+\end{equation}
+so the rewards of all answers follow from one matrix product per image ($C$) and one per query ($D$).
+
+\section{Objective}
+
+The objective is the expected reward of the policy,
+\begin{equation}\label{eq:J}
+J(\theta)=\E_{y\sim\pi_\theta}\bigl[R(y)\bigr]=\sum_{y\in\cY}\pi_\theta(y)\,R(y).
+\end{equation}
+Define the conditional expectations
+\begin{align}
+Q(i,o)&=\E[R\mid i,o]=\sum_{j\neq i}\pi_3(j\mid i,o)\,R(i,o,j),\qquad Q(i,\stp)=R(i,\stp),\label{eq:Q}\\
+V(i)&=\E[R\mid i]=\sum_{o}\pi_2(o\mid i)\,Q(i,o),\label{eq:V}
+\end{align}
+so that, by \eqref{eq:policy},
+\begin{equation}\label{eq:Jsum}
+J=\sum_{i}\pi_1(i)\,V(i).
+\end{equation}
+Equations \eqref{eq:Q}--\eqref{eq:Jsum} evaluate \eqref{eq:J} exactly in $O(n^2)$ operations.
+
+\section{Policy gradient}
+
+\begin{proposition}[Policy gradient]\label{prop:pg}
+$\nabla_\theta J=\E_{y\sim\pi_\theta}\bigl[R(y)\,\nabla_\theta\log\pi_\theta(y)\bigr]$.
+\end{proposition}
+\begin{proof}
+The sum in \eqref{eq:J} is finite and $R$ does not depend on $\theta$, so
+$\nabla_\theta J=\sum_y R(y)\,\nabla_\theta\pi_\theta(y)$. Since $\pi_\theta(y)>0$,
+$\nabla_\theta\pi_\theta(y)=\pi_\theta(y)\,\nabla_\theta\log\pi_\theta(y)$, which gives the claim.
+\end{proof}
+
+\begin{lemma}[Softmax]\label{lem:softmax}
+If $p=\operatorname{softmax}(z)$ then $\partial\log p(k)/\partial z(l)=\mathbf{1}[k=l]-p(l)$.
+\end{lemma}
+\begin{proof}
+$\log p(k)=z(k)-\log\sum_{r}e^{z(r)}$, and the derivative of the second term with respect to $z(l)$ is $p(l)$.
+\end{proof}
+
+\begin{proposition}[Exact gradient]\label{prop:exact}
+With respect to the logits of the three factors,
+\begin{align}
+\frac{\partial J}{\partial z_1(l)}&=\pi_1(l)\,\bigl(V(l)-J\bigr),\label{eq:g1}\\
+\frac{\partial J}{\partial z_2(l,o')}&=\pi_1(l)\,\pi_2(o'\mid l)\,\bigl(Q(l,o')-V(l)\bigr),\label{eq:g2}\\
+\frac{\partial J}{\partial z_3(l,o',k)}&=\pi_1(l)\,\pi_2(o'\mid l)\,\pi_3(k\mid l,o')\,\bigl(R(l,o',k)-Q(l,o')\bigr),
+\qquad o'\neq\stp .\label{eq:g3}
+\end{align}
+\end{proposition}
+\begin{proof}
+By \eqref{eq:policy}, $\log\pi(y)=\log\pi_1(i)+\log\pi_2(o\mid i)+\mathbf{1}[o\neq\stp]\log\pi_3(j\mid i,o)$.
+
+\emph{First mask.} Only $\log\pi_1$ depends on $z_1$. Proposition~\ref{prop:pg} and Lemma~\ref{lem:softmax} give
+\[
+\frac{\partial J}{\partial z_1(l)}=\sum_{y}\pi(y)R(y)\bigl(\mathbf{1}[i=l]-\pi_1(l)\bigr)
+=\sum_{y:\,i=l}\pi(y)R(y)-\pi_1(l)\,J=\pi_1(l)V(l)-\pi_1(l)J .
+\]
+
+\emph{Operation.} Only the answers with $i=l$ depend on $z_2(l,\cdot)$, so
+\[
+\frac{\partial J}{\partial z_2(l,o')}=\sum_{y:\,i=l}\pi(y)R(y)\bigl(\mathbf{1}[o=o']-\pi_2(o'\mid l)\bigr)
+=\pi_1(l)\pi_2(o'\mid l)Q(l,o')-\pi_2(o'\mid l)\,\pi_1(l)V(l).
+\]
+
+\emph{Second mask.} Only the answers with $i=l$ and $o=o'$ depend on $z_3(l,o',\cdot)$, so
+\begin{align*}
+\frac{\partial J}{\partial z_3(l,o',k)}
+&=\sum_{y:\,i=l,\,o=o'}\pi(y)R(y)\bigl(\mathbf{1}[j=k]-\pi_3(k\mid l,o')\bigr)\\
+&=\pi_1(l)\,\pi_2(o'\mid l)\,\pi_3(k\mid l,o')\bigl(R(l,o',k)-Q(l,o')\bigr).
+\end{align*}
+\end{proof}
+
+Each gradient is the probability of reaching a choice times the exact advantage of that choice. The gradient with
+respect to $\theta$ follows by the chain rule through the logits, which automatic differentiation of \eqref{eq:Jsum}
+computes; parameters shared between logits need no special treatment.
+
+\section{Relation to sampled policy gradient}
+
+\begin{proposition}[Baselines]\label{prop:baseline}
+For any $b$ that does not depend on $y$, $\E_{y\sim\pi_\theta}\bigl[b\,\nabla_\theta\log\pi_\theta(y)\bigr]=0$.
+\end{proposition}
+\begin{proof}
+$\sum_y\pi_\theta(y)\,b\,\nabla_\theta\log\pi_\theta(y)=b\,\nabla_\theta\sum_y\pi_\theta(y)=b\,\nabla_\theta 1=0$.
+\end{proof}
+
+The sampled estimator (REINFORCE) with $K$ independent draws $y_1,\dots,y_K\sim\pi_\theta$ and baseline $b$ is
+\begin{equation}
+\hat g_K=\frac1K\sum_{k=1}^{K}\bigl(R(y_k)-b\bigr)\,\nabla_\theta\log\pi_\theta(y_k).
+\end{equation}
+By Propositions~\ref{prop:pg} and~\ref{prop:baseline}, $\E[\hat g_K]=\nabla_\theta J$, and by independence
+$\operatorname{Cov}[\hat g_K]=\tfrac1K\operatorname{Cov}\bigl[(R(y)-b)\nabla_\theta\log\pi_\theta(y)\bigr]$.
+Proposition~\ref{prop:exact} evaluates the same expectation with all three choices summed out, so it is the
+zero-variance limit of $\hat g_K$ and is unaffected by the choice of $b$.
+
+\section{Single-mask selection as a special case}
+
+\begin{remark}
+If $\pi_2(\stp\mid i)=1$ for every $i$, then $V(i)=\IoU(m_i,g)$ and $J=\sum_i\pi_1(i)\IoU(m_i,g)$: the expected IoU
+of selecting one mask. Since $\{(i,\stp)\}\subseteq\cY$, $\max_{y\in\cY}R(y)\ge\max_i\IoU(m_i,g)$.
+\end{remark}
+
+\begin{remark}
+The exactness rests on answers of at most two masks. With answers of up to $r$ masks the same construction needs
+intersections of $r$ masks with the target and $O(n^r)$ rewards.
+\end{remark}
+
+\section{Cost}
+
+Per image: $C=MM^{\top}$, $O(n^2|\Omega|)$ once. Per query: $D$, $O(n^2|\Omega|)$, then the $n+2n(n-1)$ rewards and
+\eqref{eq:Q}--\eqref{eq:Jsum} in $O(n^2)$. For $n=260$ this is $134{,}940$ answers.
+
+\end{document}

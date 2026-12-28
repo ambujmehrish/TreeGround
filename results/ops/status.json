@@ -37,6 +37,14 @@
     "state": "COMPLETED"
    },
    {
+    "elapsed": "00:00:00",
+    "end": "2026-12-28T08:05:10",
+    "exit": "0:0",
+    "jobid": "274094_[2]",
+    "name": "pmrlrel",
+    "state": "CANCELLED"
+   },
+   {
     "elapsed": "00:09:08",
     "end": "2026-12-28T04:20:05",
     "exit": "0:0",
@@ -48,13 +56,13 @@
   "squeue": [
    {
     "elapsed": "0:00",
-    "jobid": "397600",
-    "name": "ablev",
+    "jobid": "505087",
+    "name": "q_2026-12-28a-policy-ceiling",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
-    "time_limit": "1:15:00"
+    "time_limit": "2:00:00"
    },
    {
     "elapsed": "0:00",
@@ -65,6 +73,16 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1-00:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "397600",
+    "name": "ablev",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:15:00"
    },
    {
     "elapsed": "0:00",
@@ -85,16 +103,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "274094_[2]",
-    "name": "pmrlrel",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:30:00"
    },
    {
     "elapsed": "0:00",
@@ -124,7 +132,8 @@
   "2026-12-25a-cone-euclid-train",
   "2026-12-25a-cone-lorentz-train",
   "2026-12-26a-val-errors-softfam",
-  "2026-12-27a-pool-union"
+  "2026-12-27a-pool-union",
+  "2026-12-28a-policy-ceiling"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -15865,7 +15874,22 @@
    "submit_error": null,
    "submitted": 1798397205.5725548,
    "waiting_for": null
+  },
+  "2026-12-28a-policy-ceiling": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "505087",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798441975.3770516,
+   "waiting_for": null
   }
  },
- "updated": 1798439789.3425736
+ "updated": 1798443530.2723796
 }

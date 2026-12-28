@@ -1,18 +1,9 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 6,
-   "RUNNING": 1
+   "PENDING": 4
   },
   "ended_24h": [
-   {
-    "elapsed": "1-00:03:25",
-    "end": "2026-12-27T15:28:23",
-    "exit": "0:0",
-    "jobid": "229194",
-    "name": "fact-wavedec",
-    "state": "TIMEOUT"
-   },
    {
     "elapsed": "00:24:35",
     "end": "2026-12-28T06:25:31",
@@ -44,6 +35,30 @@
     "jobid": "274094_[2]",
     "name": "pmrlrel",
     "state": "CANCELLED"
+   },
+   {
+    "elapsed": "00:39:52",
+    "end": "2026-12-28T15:12:37",
+    "exit": "0:0",
+    "jobid": "397600",
+    "name": "ablev",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:01:05",
+    "end": "2026-12-28T15:21:11",
+    "exit": "0:0",
+    "jobid": "397602",
+    "name": "preserve",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:05:34",
+    "end": "2026-12-28T15:19:08",
+    "exit": "0:0",
+    "jobid": "397604",
+    "name": "analyze_dumps",
+    "state": "COMPLETED"
    },
    {
     "elapsed": "00:09:08",
@@ -89,36 +104,6 @@
     "elapsed": "0:00",
     "jobid": "229197",
     "name": "fact-eval-base",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "2:00:00"
-   },
-   {
-    "elapsed": "22:01",
-    "jobid": "397600",
-    "name": "ablev",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn3284",
-    "start": "2026-12-28T14:32:45",
-    "state": "RUNNING",
-    "time_limit": "1:15:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "397604",
-    "name": "analyze_dumps",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "30:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "397602",
-    "name": "preserve",
     "nodes": "1",
     "reason_or_nodelist": "(Dependency)",
     "start": "N/A",
@@ -15892,5 +15877,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798466086.3078125
+ "updated": 1798469834.6034765
 }

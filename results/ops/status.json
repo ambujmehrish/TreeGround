@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 9
+   "PENDING": 7
   },
   "ended_24h": [
    {
@@ -21,11 +21,19 @@
     "state": "COMPLETED"
    },
    {
-    "elapsed": "00:09:49",
-    "end": "2026-12-27T06:35:33",
+    "elapsed": "00:07:40",
+    "end": "2026-12-28T06:44:24",
     "exit": "0:0",
-    "jobid": "397836",
-    "name": "q_2026-12-26a-val-errors-softfam",
+    "jobid": "273811_3",
+    "name": "pmrlrel",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:08:13",
+    "end": "2026-12-28T07:29:36",
+    "exit": "0:0",
+    "jobid": "274023_4",
+    "name": "pmrlrel",
     "state": "COMPLETED"
    },
    {
@@ -38,26 +46,6 @@
    }
   ],
   "squeue": [
-   {
-    "elapsed": "0:00",
-    "jobid": "273811_3",
-    "name": "pmrlrel",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:30:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "274023_[4]",
-    "name": "pmrlrel",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:30:00"
-   },
    {
     "elapsed": "0:00",
     "jobid": "397600",
@@ -103,7 +91,7 @@
     "jobid": "274094_[2]",
     "name": "pmrlrel",
     "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
+    "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:30:00"
@@ -15879,5 +15867,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798436100.0200272
+ "updated": 1798439789.3425736
 }

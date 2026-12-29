@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5,
-   "RUNNING": 3
+   "PENDING": 5
   },
   "ended_24h": [
    {
@@ -86,6 +85,30 @@
     "state": "COMPLETED"
    },
    {
+    "elapsed": "00:11:40",
+    "end": "2026-12-29T18:16:20",
+    "exit": "0:0",
+    "jobid": "628861",
+    "name": "q_2026-12-29d-answer-control-check",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:11:40",
+    "end": "2026-12-29T18:16:20",
+    "exit": "0:0",
+    "jobid": "628864",
+    "name": "q_2026-12-29d-answer-exact-lorentz-check",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:11:40",
+    "end": "2026-12-29T18:16:20",
+    "exit": "0:0",
+    "jobid": "628865",
+    "name": "q_2026-12-29d-answer-sampled-flat-check",
+    "state": "COMPLETED"
+   },
+   {
     "elapsed": "00:11:41",
     "end": "2026-12-29T17:41:03",
     "exit": "0:0",
@@ -144,36 +167,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:00:00"
-   },
-   {
-    "elapsed": "5:43",
-    "jobid": "628865",
-    "name": "q_2026-12-29d-answer-sampled-flat-check",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn3044",
-    "start": "2026-12-29T18:04:40",
-    "state": "RUNNING",
-    "time_limit": "1:30:00"
-   },
-   {
-    "elapsed": "5:43",
-    "jobid": "628864",
-    "name": "q_2026-12-29d-answer-exact-lorentz-check",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn3165",
-    "start": "2026-12-29T18:04:40",
-    "state": "RUNNING",
-    "time_limit": "1:30:00"
-   },
-   {
-    "elapsed": "5:43",
-    "jobid": "628861",
-    "name": "q_2026-12-29d-answer-control-check",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn3165",
-    "start": "2026-12-29T18:04:40",
-    "state": "RUNNING",
-    "time_limit": "1:30:00"
    }
   ]
  },
@@ -15994,45 +15987,45 @@
    "waiting_for": null
   },
   "2026-12-29d-answer-control-check": {
-   "collected": null,
+   "collected": 1798564584.503703,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798564584.5037017,
    "invalid": null,
    "jobid": "628861",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798561716.8444214,
    "waiting_for": null
   },
   "2026-12-29d-answer-exact-lorentz-check": {
-   "collected": null,
+   "collected": 1798564633.7734866,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798564633.7734835,
    "invalid": null,
    "jobid": "628864",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798561717.250969,
    "waiting_for": null
   },
   "2026-12-29d-answer-sampled-flat-check": {
-   "collected": null,
+   "collected": 1798564652.7481647,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798564652.7481618,
    "invalid": null,
    "jobid": "628865",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798561717.7815742,
@@ -16054,5 +16047,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798564223.3890622
+ "updated": 1798568042.4495332
 }

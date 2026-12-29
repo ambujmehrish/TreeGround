@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5
+   "PENDING": 8,
+   "RUNNING": 1
   },
   "ended_24h": [
    {
@@ -98,11 +99,41 @@
    },
    {
     "elapsed": "0:00",
+    "jobid": "628865",
+    "name": "q_2026-12-29d-answer-sampled-flat-check",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "2026-12-29T17:38:49",
+    "state": "PENDING",
+    "time_limit": "1:30:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "628864",
+    "name": "q_2026-12-29d-answer-exact-lorentz-check",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "2026-12-29T17:38:49",
+    "state": "PENDING",
+    "time_limit": "1:30:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "628861",
+    "name": "q_2026-12-29d-answer-control-check",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "2026-12-29T17:38:49",
+    "state": "PENDING",
+    "time_limit": "1:30:00"
+   },
+   {
+    "elapsed": "0:00",
     "jobid": "505087",
     "name": "q_2026-12-28a-policy-ceiling",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2026-12-29T17:38:49",
     "state": "PENDING",
     "time_limit": "2:00:00"
    },
@@ -135,6 +166,16 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "9:27",
+    "jobid": "628870",
+    "name": "q_2026-12-29d-answer-sampled-lorentz-check",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn0450",
+    "start": "2026-12-29T17:29:22",
+    "state": "RUNNING",
+    "time_limit": "1:30:00"
    }
   ]
  },
@@ -148,7 +189,11 @@
   "2026-12-28a-policy-ceiling",
   "2026-12-29a-policy-ceiling-1gpu",
   "2026-12-29b-policy-ceiling-1gpu",
-  "2026-12-29c-answer-exact-flat-check"
+  "2026-12-29c-answer-exact-flat-check",
+  "2026-12-29d-answer-control-check",
+  "2026-12-29d-answer-exact-lorentz-check",
+  "2026-12-29d-answer-sampled-flat-check",
+  "2026-12-29d-answer-sampled-lorentz-check"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -15949,7 +15994,67 @@
    "submit_error": null,
    "submitted": 1798559186.3555024,
    "waiting_for": null
+  },
+  "2026-12-29d-answer-control-check": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "628861",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798561716.8444214,
+   "waiting_for": null
+  },
+  "2026-12-29d-answer-exact-lorentz-check": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "628864",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798561717.250969,
+   "waiting_for": null
+  },
+  "2026-12-29d-answer-sampled-flat-check": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "628865",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798561717.7815742,
+   "waiting_for": null
+  },
+  "2026-12-29d-answer-sampled-lorentz-check": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "628870",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798561718.251588,
+   "waiting_for": null
   }
  },
- "updated": 1798560469.0135262
+ "updated": 1798562330.0092726
 }

@@ -171,7 +171,8 @@ def main() -> None:
     props = open_proposals(cfg, False, manifest, mhash, capped=True)
     qcfg = TAT.query_cfg(cfg)
     _, queries = open_queries(qcfg, False, mhash, qwen_static(qcfg) if qcfg is not cfg else static)
-    gt_ids = {q.qid: json.loads(q.gt)[0] for q in queries[queries.split == "val"].itertuples()}
+    single = queries[(queries.split == "val") & queries.kind.isin(TAT.SINGLE_KINDS)]
+    gt_ids = {q.qid: json.loads(q.gt)[0] for q in single.itertuples()}
     model, processor, extra, readout, meta, train_run = TAE.load_trained(cfg, c, device, static, False)
     model.eval()
     readout.eval()

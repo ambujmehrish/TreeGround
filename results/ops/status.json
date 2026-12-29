@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 6,
-   "RUNNING": 1
+   "PENDING": 5
   },
   "ended_24h": [
    {
@@ -68,6 +67,22 @@
     "jobid": "593434",
     "name": "rr_trainaudit",
     "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:50:25",
+    "end": "2026-12-29T11:58:58",
+    "exit": "0:0",
+    "jobid": "596153",
+    "name": "preserve_train",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:05:11",
+    "end": "2026-12-29T12:05:01",
+    "exit": "0:0",
+    "jobid": "596160",
+    "name": "preserve_train",
+    "state": "COMPLETED"
    }
   ],
   "squeue": [
@@ -120,26 +135,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "596160",
-    "name": "preserve_train",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "4:00:00"
-   },
-   {
-    "elapsed": "43:10",
-    "jobid": "596153",
-    "name": "preserve_train",
-    "nodes": "1",
-    "reason_or_nodelist": "login08",
-    "start": "2026-12-29T11:08:33",
-    "state": "RUNNING",
-    "time_limit": "4:00:00"
    }
   ]
  },
@@ -15908,5 +15903,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798541503.3718145
+ "updated": 1798545241.271506
 }

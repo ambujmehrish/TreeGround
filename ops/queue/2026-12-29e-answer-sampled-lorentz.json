@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-29e-answer-sampled-lorentz",
+ "what": "D53 training, 3000 steps from the trained pool checkpoint: sampled lorentz arm (dev; selection on PACO val)",
+ "script": "q_gpu.sbatch",
+ "env": {"TG_PY": "scripts/ta_answer_train.py", "TG_ARGS": "--config configs/ta_answer_sampled_lorentz.yaml"},
+ "sbatch": {"time": "22:00:00"},
+ "collect": true
+}

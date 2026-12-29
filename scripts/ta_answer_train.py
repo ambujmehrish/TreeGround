@@ -144,7 +144,7 @@ def answer_loss(policy, readout, out, mb: dict, layer: int, device: str, arm: st
         lp = policy(*policy_inputs(readout, out, mb["seqs"][b], b, s["nodes"], layer, device))
         J = AN.values(*lp, r)[2]
         losses.append(-J if arm == "exact" else AN.sampled_loss(*lp, r, k))
-        expected.append(float(J))
+        expected.append(float(J.detach()))
     if not losses:
         return torch.zeros((), device=device), 0.0, 0
     return torch.stack(losses).mean().float(), float(np.mean(expected)), len(losses)

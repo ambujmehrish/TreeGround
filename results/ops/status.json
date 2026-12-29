@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 4
+   "PENDING": 6,
+   "RUNNING": 1
   },
   "ended_24h": [
    {
@@ -92,6 +93,16 @@
    },
    {
     "elapsed": "0:00",
+    "jobid": "596163",
+    "name": "rr_premise",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "0:00",
     "jobid": "229199",
     "name": "fact-eval-base",
     "nodes": "1",
@@ -109,6 +120,26 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "596160",
+    "name": "preserve_train",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "4:00:00"
+   },
+   {
+    "elapsed": "43:10",
+    "jobid": "596153",
+    "name": "preserve_train",
+    "nodes": "1",
+    "reason_or_nodelist": "login08",
+    "start": "2026-12-29T11:08:33",
+    "state": "RUNNING",
+    "time_limit": "4:00:00"
    }
   ]
  },
@@ -15877,5 +15908,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798537779.666435
+ "updated": 1798541503.3718145
 }

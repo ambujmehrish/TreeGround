@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5,
-   "RUNNING": 1
+   "PENDING": 5
   },
   "ended_24h": [
    {
@@ -76,6 +75,14 @@
     "jobid": "613556",
     "name": "q_2026-12-29b-policy-ceiling-1gpu",
     "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:15:57",
+    "end": "2026-12-29T17:02:52",
+    "exit": "0:0",
+    "jobid": "625414",
+    "name": "q_2026-12-29c-answer-exact-flat-check",
+    "state": "COMPLETED"
    }
   ],
   "squeue": [
@@ -128,16 +135,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:00:00"
-   },
-   {
-    "elapsed": "14:49",
-    "jobid": "625414",
-    "name": "q_2026-12-29c-answer-exact-flat-check",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn3250",
-    "start": "2026-12-29T16:46:55",
-    "state": "RUNNING",
-    "time_limit": "2:00:00"
    }
   ]
  },
@@ -15939,20 +15936,20 @@
    "waiting_for": null
   },
   "2026-12-29c-answer-exact-flat-check": {
-   "collected": null,
+   "collected": 1798560409.7571642,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798560409.7571635,
    "invalid": null,
    "jobid": "625414",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798559186.3555024,
    "waiting_for": null
   }
  },
- "updated": 1798560104.497525
+ "updated": 1798560469.0135262
 }

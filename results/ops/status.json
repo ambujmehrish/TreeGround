@@ -1,34 +1,9 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5,
-   "RUNNING": 1
+   "PENDING": 5
   },
   "ended_24h": [
-   {
-    "elapsed": "00:39:52",
-    "end": "2026-12-28T15:12:37",
-    "exit": "0:0",
-    "jobid": "397600",
-    "name": "ablev",
-    "state": "COMPLETED"
-   },
-   {
-    "elapsed": "00:01:05",
-    "end": "2026-12-28T15:21:11",
-    "exit": "0:0",
-    "jobid": "397602",
-    "name": "preserve",
-    "state": "COMPLETED"
-   },
-   {
-    "elapsed": "00:05:34",
-    "end": "2026-12-28T15:19:08",
-    "exit": "0:0",
-    "jobid": "397604",
-    "name": "analyze_dumps",
-    "state": "COMPLETED"
-   },
    {
     "elapsed": "00:00:24",
     "end": "2026-12-28T23:03:09",
@@ -92,6 +67,14 @@
     "jobid": "605316",
     "name": "q_2026-12-29a-policy-ceiling-1gpu",
     "state": "FAILED"
+   },
+   {
+    "elapsed": "00:20:39",
+    "end": "2026-12-29T15:14:23",
+    "exit": "0:0",
+    "jobid": "613556",
+    "name": "q_2026-12-29b-policy-ceiling-1gpu",
+    "state": "COMPLETED"
    }
   ],
   "squeue": [
@@ -111,7 +94,7 @@
     "name": "q_2026-12-28a-policy-ceiling",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2026-12-29T16:04:18",
     "state": "PENDING",
     "time_limit": "2:00:00"
    },
@@ -144,16 +127,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:00:00"
-   },
-   {
-    "elapsed": "18:24",
-    "jobid": "613556",
-    "name": "q_2026-12-29b-policy-ceiling-1gpu",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn1214",
-    "start": "2026-12-29T14:53:44",
-    "state": "RUNNING",
-    "time_limit": "3:00:00"
    }
   ]
  },
@@ -15939,20 +15912,20 @@
    "waiting_for": null
   },
   "2026-12-29b-policy-ceiling-1gpu": {
-   "collected": null,
+   "collected": 1798553833.7030585,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798553833.703057,
    "invalid": null,
    "jobid": "613556",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798552241.7948887,
    "waiting_for": null
   }
  },
- "updated": 1798553529.1121132
+ "updated": 1798556658.894855
 }

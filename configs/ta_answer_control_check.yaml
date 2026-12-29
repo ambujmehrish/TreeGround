@@ -1,0 +1,9 @@
+include: ta_answer_control.yaml
+# GPU check of the D53 answer training on the real pool caches: 20 steps, 20 val images, own stage. Never a result.
+ta_answer:
+  stage_suffix: _check
+  steps: 20
+  warmup_steps: 2
+  eval_every: 10
+  eval_images: 20
+  log_every: 1

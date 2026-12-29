@@ -262,7 +262,10 @@ def run_forward(model, readout: Readout, batch: dict, nodes: list[TA.Nodes | Non
     return TA.forward(model, batch, nodes, readout.embed, readout.layers, readout.soft)
 
 
-def micro_step(model, extra, readout: Readout, mb, items, device, rng, gamma, stats):
+def micro_forward(model, extra, readout: Readout, mb, items, device, rng, gamma, stats,
+                  replaced: frozenset = frozenset()) -> tuple:
+    # replaced (D53): samples whose own selection and family terms are left to the caller; their nodes still
+    # serve the other samples as cross-image negatives
     batch = {k: v.to(device) for k, v in mb["batch"].items()}
     seqs, samples = mb["seqs"], mb["samples"]
     nodes = [s["nodes"] for s in samples] + [None] * (len(seqs) - len(samples))
@@ -270,7 +273,7 @@ def micro_step(model, extra, readout: Readout, mb, items, device, rng, gamma, st
         out = run_forward(model, readout, batch, nodes)
         l_lm = S2.lm_loss(model, extra["sel_emb"], extra["tied"], out.last, batch, seqs)
     trees = [T.from_parents(items[smp["item"]].parents) for smp in samples]   # target tree (chain negatives)
-    l_sel = 0.0
+    l_sel = torch.zeros((), device=device)
     for li, k in enumerate(readout.layers):
         recs, text_probes = [], {}
         t = len(samples)
@@ -279,19 +282,21 @@ def micro_step(model, extra, readout: Readout, mb, items, device, rng, gamma, st
             q = m.queries[smp["query"]]
             rec = V2.ImageRec(m.sha1, m.key, out.nodes[k][b].float(), trees[b], m.labels, m.parts, m.high)
             rec.absent = m.absent
-            rec.queries = [V2.QRec(q.qid, q.kind, out.hidden[k][b, seqs[b].sel.to(device)].float(), q.steps, q.path)]
+            rec.queries = [V2.QRec(q.qid, q.kind, out.hidden[k][b, seqs[b].sel.to(device)].float(),
+                                   [] if b in replaced else q.steps, q.path)]
             recs.append((rec, smp["as_text"]))
             if smp["label"] is not None:
                 text_probes[smp["label"]] = out.hidden[k][t, seqs[t].sel[0].to(device)].float()
                 t += 1
         terms = V2.batch_terms(readout.head(k), recs, text_probes, rng, device, gamma,
                                stats if li == 0 else {key: 0 for key in stats}, readout.cone is not None)
-        l_sel = l_sel + torch.stack(terms).mean()
+        if terms:
+            l_sel = l_sel + torch.stack(terms).mean()
         if readout.family is not None:
             margin, weight = readout.family
             fterms = []
             for b, smp in enumerate(samples):
-                if smp["as_text"]:
+                if smp["as_text"] or b in replaced:
                     continue
                 q = items[smp["item"]].queries[smp["query"]]
                 fterms += TA.family_terms(readout.head(k), out.hidden[k][b, seqs[b].sel.to(device)].float(),
@@ -320,7 +325,11 @@ def micro_step(model, extra, readout: Readout, mb, items, device, rng, gamma, st
                                         out.nodes[k][b].float(), smp["nodes"].anc, q.steps, gamma)
             if hterms:
                 l_sel = l_sel + torch.stack(hterms).mean()
-    return l_sel, l_lm
+    return l_sel, l_lm, out
+
+
+def micro_step(model, extra, readout: Readout, mb, items, device, rng, gamma, stats):
+    return micro_forward(model, extra, readout, mb, items, device, rng, gamma, stats)[:2]
 
 
 def level_chains(m: S2T.ImageMeta) -> int:

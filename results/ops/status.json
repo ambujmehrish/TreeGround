@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5
+   "PENDING": 5,
+   "RUNNING": 1
   },
   "ended_24h": [
    {
@@ -143,6 +144,16 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "7:12",
+    "jobid": "613556",
+    "name": "q_2026-12-29b-policy-ceiling-1gpu",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn1214",
+    "start": "2026-12-29T14:53:44",
+    "state": "RUNNING",
+    "time_limit": "3:00:00"
    }
   ]
  },
@@ -154,7 +165,8 @@
   "2026-12-26a-val-errors-softfam",
   "2026-12-27a-pool-union",
   "2026-12-28a-policy-ceiling",
-  "2026-12-29a-policy-ceiling-1gpu"
+  "2026-12-29a-policy-ceiling-1gpu",
+  "2026-12-29b-policy-ceiling-1gpu"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -15925,7 +15937,22 @@
    "submit_error": null,
    "submitted": 1798546640.2281363,
    "waiting_for": null
+  },
+  "2026-12-29b-policy-ceiling-1gpu": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "613556",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798552241.7948887,
+   "waiting_for": null
   }
  },
- "updated": 1798549141.4058452
+ "updated": 1798552856.8372772
 }

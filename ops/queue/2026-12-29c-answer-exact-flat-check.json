@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-29c-answer-exact-flat-check",
+ "what": "D53 20-step check on real data: exact expected-IoU arm, flat geometry (also builds the training target-mask index); never a result",
+ "script": "q_gpu.sbatch",
+ "env": {"TG_PY": "scripts/ta_answer_train.py", "TG_ARGS": "--config configs/ta_answer_exact_flat_check.yaml"},
+ "sbatch": {"time": "02:00:00"},
+ "collect": true
+}

@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5
+   "PENDING": 5,
+   "RUNNING": 5
   },
   "ended_24h": [
    {
@@ -159,6 +160,56 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "54:50",
+    "jobid": "646900",
+    "name": "q_2026-12-29e-answer-sampled-lorentz",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn0018",
+    "start": "2026-12-29T23:31:10",
+    "state": "RUNNING",
+    "time_limit": "22:00:00"
+   },
+   {
+    "elapsed": "54:50",
+    "jobid": "646898",
+    "name": "q_2026-12-29e-answer-sampled-flat",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn0092",
+    "start": "2026-12-29T23:31:10",
+    "state": "RUNNING",
+    "time_limit": "22:00:00"
+   },
+   {
+    "elapsed": "54:50",
+    "jobid": "646896",
+    "name": "q_2026-12-29e-answer-exact-lorentz",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn0133",
+    "start": "2026-12-29T23:31:10",
+    "state": "RUNNING",
+    "time_limit": "22:00:00"
+   },
+   {
+    "elapsed": "46:58",
+    "jobid": "646895",
+    "name": "q_2026-12-29e-answer-exact-flat",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn3433",
+    "start": "2026-12-29T23:39:02",
+    "state": "RUNNING",
+    "time_limit": "22:00:00"
+   },
+   {
+    "elapsed": "45:19",
+    "jobid": "646894",
+    "name": "q_2026-12-29e-answer-control",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn1226",
+    "start": "2026-12-29T23:40:41",
+    "state": "RUNNING",
+    "time_limit": "22:00:00"
    }
   ]
  },
@@ -176,7 +227,12 @@
   "2026-12-29d-answer-control-check",
   "2026-12-29d-answer-exact-lorentz-check",
   "2026-12-29d-answer-sampled-flat-check",
-  "2026-12-29d-answer-sampled-lorentz-check"
+  "2026-12-29d-answer-sampled-lorentz-check",
+  "2026-12-29e-answer-control",
+  "2026-12-29e-answer-exact-flat",
+  "2026-12-29e-answer-exact-lorentz",
+  "2026-12-29e-answer-sampled-flat",
+  "2026-12-29e-answer-sampled-lorentz"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -16037,7 +16093,82 @@
    "submit_error": null,
    "submitted": 1798561718.251588,
    "waiting_for": null
+  },
+  "2026-12-29e-answer-control": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "646894",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798583395.6933107,
+   "waiting_for": null
+  },
+  "2026-12-29e-answer-exact-flat": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "646895",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798583396.1807346,
+   "waiting_for": null
+  },
+  "2026-12-29e-answer-exact-lorentz": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "646896",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798583396.5733323,
+   "waiting_for": null
+  },
+  "2026-12-29e-answer-sampled-flat": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "646898",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798583397.1986165,
+   "waiting_for": null
+  },
+  "2026-12-29e-answer-sampled-lorentz": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "646900",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798583397.965173,
+   "waiting_for": null
   }
  },
- "updated": 1798583057.4576983
+ "updated": 1798586760.5868936
 }

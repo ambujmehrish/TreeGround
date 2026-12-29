@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5
+   "PENDING": 5,
+   "RUNNING": 1
   },
   "ended_24h": [
    {
@@ -94,7 +95,7 @@
     "name": "q_2026-12-28a-policy-ceiling",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "2026-12-29T16:04:18",
+    "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:00:00"
    },
@@ -127,6 +128,16 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "14:49",
+    "jobid": "625414",
+    "name": "q_2026-12-29c-answer-exact-flat-check",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn3250",
+    "start": "2026-12-29T16:46:55",
+    "state": "RUNNING",
+    "time_limit": "2:00:00"
    }
   ]
  },
@@ -139,7 +150,8 @@
   "2026-12-27a-pool-union",
   "2026-12-28a-policy-ceiling",
   "2026-12-29a-policy-ceiling-1gpu",
-  "2026-12-29b-policy-ceiling-1gpu"
+  "2026-12-29b-policy-ceiling-1gpu",
+  "2026-12-29c-answer-exact-flat-check"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -15925,7 +15937,22 @@
    "submit_error": null,
    "submitted": 1798552241.7948887,
    "waiting_for": null
+  },
+  "2026-12-29c-answer-exact-flat-check": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "625414",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798559186.3555024,
+   "waiting_for": null
   }
  },
- "updated": 1798556658.894855
+ "updated": 1798560104.497525
 }

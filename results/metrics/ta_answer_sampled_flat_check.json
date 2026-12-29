@@ -1,0 +1,145 @@
+{
+  "accumulation": 4,
+  "arm": "sampled",
+  "best_checkpoint": "best.pt",
+  "best_step": 10,
+  "best_val_mean_iou": 0.5921672941422952,
+  "checkpoint_val_selector_success": 0.8561933534743202,
+  "deviation": "D53",
+  "deviations": [
+    "D10",
+    "D21",
+    "D41",
+    "D43",
+    "D44",
+    "D53"
+  ],
+  "eval_curve": [
+    {
+      "by_kind": {
+        "object": {
+          "mean_iou": 0.8106925033993434,
+          "success@0.5": 0.9285714285714286
+        },
+        "part": {
+          "mean_iou": 0.48416822714057406,
+          "success@0.5": 0.4838709677419355
+        }
+      },
+      "first_mean_iou": 0.585753557532191,
+      "first_success@0.5": 0.6222222222222222,
+      "mean_iou": 0.585753557532191,
+      "ops": {
+        "join": 0.0,
+        "stop": 1.0,
+        "sub": 0.0
+      },
+      "queries": 90,
+      "radius_depth_spearman": 0.139165770927307,
+      "selector_success": 0.8615384615384616,
+      "step": 0,
+      "success@0.5": 0.6222222222222222
+    },
+    {
+      "by_kind": {
+        "object": {
+          "mean_iou": 0.8097717066788076,
+          "success@0.5": 0.9285714285714286
+        },
+        "part": {
+          "mean_iou": 0.4938943336419349,
+          "success@0.5": 0.4838709677419355
+        }
+      },
+      "first_mean_iou": 0.5921672941422952,
+      "first_success@0.5": 0.6222222222222222,
+      "mean_iou": 0.5921672941422952,
+      "ops": {
+        "join": 0.0,
+        "stop": 1.0,
+        "sub": 0.0
+      },
+      "queries": 90,
+      "radius_depth_spearman": 0.1092882244906869,
+      "selector_success": 0.8615384615384616,
+      "step": 10,
+      "success@0.5": 0.6222222222222222
+    },
+    {
+      "by_kind": {
+        "object": {
+          "mean_iou": 0.8097717066788076,
+          "success@0.5": 0.9285714285714286
+        },
+        "part": {
+          "mean_iou": 0.4938943336419349,
+          "success@0.5": 0.4838709677419355
+        }
+      },
+      "first_mean_iou": 0.5921672941422952,
+      "first_success@0.5": 0.6222222222222222,
+      "mean_iou": 0.5921672941422952,
+      "ops": {
+        "join": 0.0,
+        "stop": 1.0,
+        "sub": 0.0
+      },
+      "queries": 90,
+      "radius_depth_spearman": 0.12270804008820942,
+      "selector_success": 0.8615384615384616,
+      "step": 20,
+      "success@0.5": 0.6222222222222222
+    }
+  ],
+  "eval_images": 20,
+  "geometry": "flat",
+  "init_run": "$TG_RUNS/ta_pool_soft_fam/20261103T233400402055Z_4570a41b",
+  "init_step": 11000,
+  "label": "dev",
+  "layer": 36,
+  "selection": "PACO val fixed subset, mean IoU of the greedy answer over object and part queries",
+  "settings": {
+    "answer_weight": 1.0,
+    "arm": "sampled",
+    "dim": 256,
+    "eval_every": 10,
+    "eval_images": 20,
+    "geometry": "flat",
+    "head_lr": 0.0001,
+    "hidden": 1024,
+    "log_every": 1,
+    "lora_lr": 5e-05,
+    "max_radius": 6.0,
+    "policy_lr": 0.0003,
+    "samples": 8,
+    "soft_lr": 0.001,
+    "stage_suffix": "_check",
+    "steps": 20,
+    "stop_bias": 4.0,
+    "temp_init": 0.2,
+    "warmup_steps": 2
+  },
+  "smoke": false,
+  "training_counts": {
+    "answer_queries": 171858,
+    "grefcoco_train_pool:absent": 17377,
+    "grefcoco_train_pool:instances": 221324,
+    "grefcoco_train_pool:proposal_failures": 1519,
+    "grefcoco_train_pool:queries": 170792,
+    "grefcoco_train_pool:training_items": 32728,
+    "paco_train_pool:instances": 73877,
+    "paco_train_pool:proposal_failures": 8606,
+    "paco_train_pool:queries": 35777,
+    "paco_train_pool:training_items": 6636,
+    "paco_train_pool:unreachable_chains": 8957,
+    "pascal_part_train_pool:instances": 82122,
+    "pascal_part_train_pool:proposal_failures": 8062,
+    "pascal_part_train_pool:queries": 42338,
+    "pascal_part_train_pool:training_items": 3809,
+    "pascal_part_train_pool:unreachable_chains": 8227,
+    "trees_built_for_no_target_items": 0,
+    "uncovered_queries_added": 17654
+  },
+  "training_items": 43173,
+  "world_size": 1
+}

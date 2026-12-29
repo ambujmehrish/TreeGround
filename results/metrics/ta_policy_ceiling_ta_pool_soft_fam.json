@@ -1,0 +1,525 @@
+{
+  "actions": [
+    "zoom_out",
+    "zoom_in",
+    "widen",
+    "narrow"
+  ],
+  "best_single_pool_mask": {
+    "mean_iou": 0.663422400488416,
+    "success@0.5": 0.7233391608391608
+  },
+  "by_kind": {
+    "object": {
+      "best_single_pool_mask": {
+        "mean_iou": 0.8773242310430763,
+        "success@0.5": 0.9777117384843982
+      },
+      "oracle": {
+        "first_action_of_improved": {
+          "narrow": 0.0662,
+          "widen": 0.1471,
+          "zoom_in": 0.3946,
+          "zoom_out": 0.3922
+        },
+        "improved": 0.6062407132243685,
+        "one_action_only": {
+          "narrow": {
+            "mean_iou": 0.8267000136041757,
+            "success@0.5": 0.9271916790490342
+          },
+          "widen": {
+            "mean_iou": 0.8259585853361623,
+            "success@0.5": 0.9257057949479941
+          },
+          "zoom_in": {
+            "mean_iou": 0.8271360289842378,
+            "success@0.5": 0.9197622585438335
+          },
+          "zoom_out": {
+            "mean_iou": 0.8253539243524819,
+            "success@0.5": 0.9227340267459139
+          }
+        },
+        "steps_of_improved": {
+          "1": 0.3995,
+          "2": 0.2108,
+          "3": 0.3897
+        },
+        "within_1": {
+          "mean_iou": 0.8468910862026074,
+          "success@0.5": 0.937592867756315
+        },
+        "within_2": {
+          "mean_iou": 0.8631822708855766,
+          "success@0.5": 0.9539375928677564
+        },
+        "within_3": {
+          "mean_iou": 0.8725100421415224,
+          "success@0.5": 0.9613670133729569
+        },
+        "wrong_to_right": 0.04457652303120357
+      },
+      "queries": 673,
+      "score": {
+        "first_action_of_improved": {
+          "narrow": 0.0139,
+          "widen": 0.0803,
+          "zoom_in": 0.4931,
+          "zoom_out": 0.4127
+        },
+        "improved": 0.5364041604754829,
+        "one_action_only": {
+          "narrow": {
+            "mean_iou": 0.8188701926372159,
+            "success@0.5": 0.9182763744427934
+          },
+          "widen": {
+            "mean_iou": 0.8239802018881819,
+            "success@0.5": 0.924219910846954
+          },
+          "zoom_in": {
+            "mean_iou": 0.825792963700964,
+            "success@0.5": 0.9182763744427934
+          },
+          "zoom_out": {
+            "mean_iou": 0.8253539243524819,
+            "success@0.5": 0.9227340267459139
+          }
+        },
+        "steps_of_improved": {
+          "1": 0.4709,
+          "2": 0.2244,
+          "3": 0.3047
+        },
+        "within_1": {
+          "mean_iou": 0.8389266406228824,
+          "success@0.5": 0.9301634472511144
+        },
+        "within_2": {
+          "mean_iou": 0.8525559484850017,
+          "success@0.5": 0.9450222882615156
+        },
+        "within_3": {
+          "mean_iou": 0.8592984151284737,
+          "success@0.5": 0.950965824665676
+        },
+        "wrong_to_right": 0.03417533432392273
+      },
+      "start": {
+        "mean_iou": 0.817405823845123,
+        "success@0.5": 0.9167904903417533
+      }
+    },
+    "part": {
+      "best_single_pool_mask": {
+        "mean_iou": 0.574285600511149,
+        "success@0.5": 0.6173374613003096
+      },
+      "oracle": {
+        "first_action_of_improved": {
+          "narrow": 0.0971,
+          "widen": 0.0773,
+          "zoom_in": 0.2177,
+          "zoom_out": 0.6079
+        },
+        "improved": 0.6569659442724458,
+        "one_action_only": {
+          "narrow": {
+            "mean_iou": 0.4746959571527669,
+            "success@0.5": 0.5176470588235295
+          },
+          "widen": {
+            "mean_iou": 0.4774504309706642,
+            "success@0.5": 0.5139318885448917
+          },
+          "zoom_in": {
+            "mean_iou": 0.47095767124917776,
+            "success@0.5": 0.5102167182662539
+          },
+          "zoom_out": {
+            "mean_iou": 0.48208274381722843,
+            "success@0.5": 0.513312693498452
+          }
+        },
+        "steps_of_improved": {
+          "1": 0.2545,
+          "2": 0.2092,
+          "3": 0.5363
+        },
+        "within_1": {
+          "mean_iou": 0.513911219160806,
+          "success@0.5": 0.5578947368421052
+        },
+        "within_2": {
+          "mean_iou": 0.5458763733396049,
+          "success@0.5": 0.5931888544891641
+        },
+        "within_3": {
+          "mean_iou": 0.56910208500065,
+          "success@0.5": 0.6191950464396285
+        },
+        "wrong_to_right": 0.12445820433436533
+      },
+      "queries": 1615,
+      "score": {
+        "first_action_of_improved": {
+          "narrow": 0.0448,
+          "widen": 0.1087,
+          "zoom_in": 0.3156,
+          "zoom_out": 0.5309
+        },
+        "improved": 0.5808049535603715,
+        "one_action_only": {
+          "narrow": {
+            "mean_iou": 0.462937381160705,
+            "success@0.5": 0.4996904024767802
+          },
+          "widen": {
+            "mean_iou": 0.47300968900934365,
+            "success@0.5": 0.5114551083591331
+          },
+          "zoom_in": {
+            "mean_iou": 0.46898625373247715,
+            "success@0.5": 0.5071207430340557
+          },
+          "zoom_out": {
+            "mean_iou": 0.48208274381722843,
+            "success@0.5": 0.513312693498452
+          }
+        },
+        "steps_of_improved": {
+          "1": 0.339,
+          "2": 0.2452,
+          "3": 0.4158
+        },
+        "within_1": {
+          "mean_iou": 0.5013314402658523,
+          "success@0.5": 0.5424148606811146
+        },
+        "within_2": {
+          "mean_iou": 0.5243786176375534,
+          "success@0.5": 0.5690402476780185
+        },
+        "within_3": {
+          "mean_iou": 0.5386729987637694,
+          "success@0.5": 0.5801857585139318
+        },
+        "wrong_to_right": 0.08544891640866874
+      },
+      "start": {
+        "mean_iou": 0.45883938601962615,
+        "success@0.5": 0.49473684210526314
+      }
+    }
+  },
+  "by_start": {
+    "right": {
+      "best_single_pool_mask": {
+        "mean_iou": 0.8351226719397732,
+        "success@0.5": 1.0
+      },
+      "oracle": {
+        "first_action_of_improved": {
+          "narrow": 0.1061,
+          "widen": 0.1074,
+          "zoom_in": 0.3747,
+          "zoom_out": 0.4118
+        },
+        "improved": 0.5522598870056498,
+        "one_action_only": {
+          "narrow": {
+            "mean_iou": 0.8184242895935888,
+            "success@0.5": 1.0
+          },
+          "widen": {
+            "mean_iou": 0.8142460848988786,
+            "success@0.5": 1.0
+          },
+          "zoom_in": {
+            "mean_iou": 0.8175477213357801,
+            "success@0.5": 1.0
+          },
+          "zoom_out": {
+            "mean_iou": 0.8172541471608614,
+            "success@0.5": 1.0
+          }
+        },
+        "steps_of_improved": {
+          "1": 0.4412,
+          "2": 0.2263,
+          "3": 0.3325
+        },
+        "within_1": {
+          "mean_iou": 0.8361853661678605,
+          "success@0.5": 1.0
+        },
+        "within_2": {
+          "mean_iou": 0.8450464147464031,
+          "success@0.5": 1.0
+        },
+        "within_3": {
+          "mean_iou": 0.8491138807461087,
+          "success@0.5": 1.0
+        },
+        "wrong_to_right": 0.0
+      },
+      "queries": 1416,
+      "score": {
+        "first_action_of_improved": {
+          "narrow": 0.0198,
+          "widen": 0.0654,
+          "zoom_in": 0.516,
+          "zoom_out": 0.3988
+        },
+        "improved": 0.4639830508474576,
+        "one_action_only": {
+          "narrow": {
+            "mean_iou": 0.8097153012614465,
+            "success@0.5": 1.0
+          },
+          "widen": {
+            "mean_iou": 0.8128040135748642,
+            "success@0.5": 1.0
+          },
+          "zoom_in": {
+            "mean_iou": 0.8174741519457203,
+            "success@0.5": 1.0
+          },
+          "zoom_out": {
+            "mean_iou": 0.8172541471608614,
+            "success@0.5": 1.0
+          }
+        },
+        "steps_of_improved": {
+          "1": 0.5495,
+          "2": 0.2253,
+          "3": 0.2253
+        },
+        "within_1": {
+          "mean_iou": 0.8280937243989632,
+          "success@0.5": 1.0
+        },
+        "within_2": {
+          "mean_iou": 0.8348012519842487,
+          "success@0.5": 1.0
+        },
+        "within_3": {
+          "mean_iou": 0.8381104894024504,
+          "success@0.5": 1.0
+        },
+        "wrong_to_right": 0.0
+      },
+      "start": {
+        "mean_iou": 0.808888687631168,
+        "success@0.5": 1.0
+      }
+    },
+    "wrong": {
+      "best_single_pool_mask": {
+        "mean_iou": 0.38460636336098275,
+        "success@0.5": 0.27408256880733944
+      },
+      "oracle": {
+        "first_action_of_improved": {
+          "narrow": 0.0684,
+          "widen": 0.0844,
+          "zoom_in": 0.1441,
+          "zoom_out": 0.7031
+        },
+        "improved": 0.7878440366972477,
+        "one_action_only": {
+          "narrow": {
+            "mean_iou": 0.18820445629909052,
+            "success@0.5": 0.05045871559633028
+          },
+          "widen": {
+            "mean_iou": 0.1995184836376695,
+            "success@0.5": 0.04243119266055046
+          },
+          "zoom_in": {
+            "mean_iou": 0.18304084078251076,
+            "success@0.5": 0.03096330275229358
+          },
+          "zoom_out": {
+            "mean_iou": 0.20274650226406474,
+            "success@0.5": 0.0389908256880734
+          }
+        },
+        "steps_of_improved": {
+          "1": 0.1281,
+          "2": 0.1907,
+          "3": 0.6812
+        },
+        "within_1": {
+          "mean_iou": 0.2475755062676215,
+          "success@0.5": 0.13302752293577982
+        },
+        "within_2": {
+          "mean_iou": 0.304961339413473,
+          "success@0.5": 0.21100917431192662
+        },
+        "within_3": {
+          "mean_iou": 0.3485709524091794,
+          "success@0.5": 0.26490825688073394
+        },
+        "wrong_to_right": 0.26490825688073394
+      },
+      "queries": 872,
+      "score": {
+        "first_action_of_improved": {
+          "narrow": 0.053,
+          "widen": 0.1371,
+          "zoom_in": 0.2103,
+          "zoom_out": 0.5997
+        },
+        "improved": 0.7362385321100917,
+        "one_action_only": {
+          "narrow": {
+            "mean_iou": 0.17452596746923918,
+            "success@0.5": 0.010321100917431193
+          },
+          "widen": {
+            "mean_iou": 0.19210876192526216,
+            "success@0.5": 0.03669724770642202
+          },
+          "zoom_in": {
+            "mean_iou": 0.17847255182747643,
+            "success@0.5": 0.02408256880733945
+          },
+          "zoom_out": {
+            "mean_iou": 0.20274650226406474,
+            "success@0.5": 0.0389908256880734
+          }
+        },
+        "steps_of_improved": {
+          "1": 0.1978,
+          "2": 0.2539,
+          "3": 0.5483
+        },
+        "within_1": {
+          "mean_iou": 0.2312697149307563,
+          "success@0.5": 0.09862385321100918
+        },
+        "within_2": {
+          "mean_iou": 0.2735814770703655,
+          "success@0.5": 0.15940366972477063
+        },
+        "within_3": {
+          "mean_iou": 0.2998856346227988,
+          "success@0.5": 0.18463302752293578
+        },
+        "wrong_to_right": 0.18463302752293578
+      },
+      "start": {
+        "mean_iou": 0.16714833277950708,
+        "success@0.5": 0.0
+      }
+    }
+  },
+  "ceiling": "best sequence of action types, found by exhaustive search with the target known",
+  "checkpoint_step": 11000,
+  "deviation": "D53",
+  "label": "dev",
+  "layer": 36,
+  "oracle": {
+    "first_action_of_improved": {
+      "narrow": 0.0885,
+      "widen": 0.0967,
+      "zoom_in": 0.2668,
+      "zoom_out": 0.548
+    },
+    "improved": 0.6420454545454546,
+    "one_action_only": {
+      "narrow": {
+        "mean_iou": 0.5782356118694618,
+        "success@0.5": 0.6381118881118881
+      },
+      "widen": {
+        "mean_iou": 0.5799617893133129,
+        "success@0.5": 0.6350524475524476
+      },
+      "zoom_in": {
+        "mean_iou": 0.5757251689570866,
+        "success@0.5": 0.6306818181818182
+      },
+      "zoom_out": {
+        "mean_iou": 0.5830536810987955,
+        "success@0.5": 0.6337412587412588
+      }
+    },
+    "steps_of_improved": {
+      "1": 0.2948,
+      "2": 0.2097,
+      "3": 0.4956
+    },
+    "within_1": {
+      "mean_iou": 0.6118550349471401,
+      "success@0.5": 0.6695804195804196
+    },
+    "within_2": {
+      "mean_iou": 0.6392097951265101,
+      "success@0.5": 0.6993006993006993
+    },
+    "within_3": {
+      "mean_iou": 0.6583475199463699,
+      "success@0.5": 0.7198426573426573
+    },
+    "wrong_to_right": 0.10096153846153846
+  },
+  "queries": 2288,
+  "score": {
+    "first_action_of_improved": {
+      "narrow": 0.0362,
+      "widen": 0.1008,
+      "zoom_in": 0.3649,
+      "zoom_out": 0.4981
+    },
+    "improved": 0.5677447552447552,
+    "one_action_only": {
+      "narrow": {
+        "mean_iou": 0.567632653067913,
+        "success@0.5": 0.6228146853146853
+      },
+      "widen": {
+        "mean_iou": 0.5762453337503656,
+        "success@0.5": 0.6328671328671329
+      },
+      "zoom_in": {
+        "mean_iou": 0.5739385770754805,
+        "success@0.5": 0.6280594405594405
+      },
+      "zoom_out": {
+        "mean_iou": 0.5830536810987955,
+        "success@0.5": 0.6337412587412588
+      }
+    },
+    "steps_of_improved": {
+      "1": 0.3757,
+      "2": 0.2394,
+      "3": 0.3849
+    },
+    "within_1": {
+      "mean_iou": 0.6006328256855556,
+      "success@0.5": 0.6564685314685315
+    },
+    "within_2": {
+      "mean_iou": 0.6209097993072793,
+      "success@0.5": 0.6796328671328671
+    },
+    "within_3": {
+      "mean_iou": 0.6329828349584573,
+      "success@0.5": 0.6892482517482518
+    },
+    "wrong_to_right": 0.07036713286713286
+  },
+  "smoke": false,
+  "split": "PACO-LVIS val pools of ta_train (same images, same seed)",
+  "stage": "ta_pool_soft_fam",
+  "start": {
+    "mean_iou": 0.5643093216212692,
+    "success@0.5": 0.6188811188811189
+  },
+  "steps": 3,
+  "variant": "pool_soft_fam"
+}

@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-29a-policy-ceiling-1gpu",
+ "what": "1-GPU copy of 2026-12-28a-policy-ceiling (same script and config; the 4-GPU request has waited over a day)",
+ "script": "q_gpu.sbatch",
+ "env": {"TG_PY": "scripts/ta_policy_ceiling.py", "TG_ARGS": "--config configs/ta_pool_soft_fam.yaml"},
+ "sbatch": {"time": "03:00:00"},
+ "collect": true
+}

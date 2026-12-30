@@ -2,7 +2,7 @@
  "cluster": {
   "counts": {
    "PENDING": 5,
-   "RUNNING": 5
+   "RUNNING": 2
   },
   "ended_24h": [
    {
@@ -51,6 +51,30 @@
     "exit": "0:0",
     "jobid": "628870",
     "name": "q_2026-12-29d-answer-sampled-lorentz-check",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "14:33:43",
+    "end": "2026-12-30T14:12:45",
+    "exit": "0:0",
+    "jobid": "646895",
+    "name": "q_2026-12-29e-answer-exact-flat",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "14:38:34",
+    "end": "2026-12-30T14:09:44",
+    "exit": "0:0",
+    "jobid": "646898",
+    "name": "q_2026-12-29e-answer-sampled-flat",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "14:38:48",
+    "end": "2026-12-30T14:09:58",
+    "exit": "0:0",
+    "jobid": "646900",
+    "name": "q_2026-12-29e-answer-sampled-lorentz",
     "state": "COMPLETED"
    }
   ],
@@ -106,27 +130,7 @@
     "time_limit": "1:00:00"
    },
    {
-    "elapsed": "14:38:29",
-    "jobid": "646900",
-    "name": "q_2026-12-29e-answer-sampled-lorentz",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn0018",
-    "start": "2026-12-29T23:31:10",
-    "state": "RUNNING",
-    "time_limit": "22:00:00"
-   },
-   {
-    "elapsed": "14:38:29",
-    "jobid": "646898",
-    "name": "q_2026-12-29e-answer-sampled-flat",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn0092",
-    "start": "2026-12-29T23:31:10",
-    "state": "RUNNING",
-    "time_limit": "22:00:00"
-   },
-   {
-    "elapsed": "14:38:29",
+    "elapsed": "14:50:06",
     "jobid": "646896",
     "name": "q_2026-12-29e-answer-exact-lorentz",
     "nodes": "1",
@@ -136,17 +140,7 @@
     "time_limit": "22:00:00"
    },
    {
-    "elapsed": "14:30:37",
-    "jobid": "646895",
-    "name": "q_2026-12-29e-answer-exact-flat",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn3433",
-    "start": "2026-12-29T23:39:02",
-    "state": "RUNNING",
-    "time_limit": "22:00:00"
-   },
-   {
-    "elapsed": "14:28:58",
+    "elapsed": "14:40:35",
     "jobid": "646894",
     "name": "q_2026-12-29e-answer-control",
     "nodes": "1",
@@ -16054,15 +16048,15 @@
    "waiting_for": null
   },
   "2026-12-29e-answer-exact-flat": {
-   "collected": null,
+   "collected": 1798636482.9341934,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798636482.9341924,
    "invalid": null,
    "jobid": "646895",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798583396.1807346,
@@ -16084,35 +16078,35 @@
    "waiting_for": null
   },
   "2026-12-29e-answer-sampled-flat": {
-   "collected": null,
+   "collected": 1798636508.2459893,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798636508.2459853,
    "invalid": null,
    "jobid": "646898",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798583397.1986165,
    "waiting_for": null
   },
   "2026-12-29e-answer-sampled-lorentz": {
-   "collected": null,
+   "collected": 1798636535.4977298,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798636535.4977272,
    "invalid": null,
    "jobid": "646900",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798583397.965173,
    "waiting_for": null
   }
  },
- "updated": 1798636179.2847848
+ "updated": 1798636876.578795
 }

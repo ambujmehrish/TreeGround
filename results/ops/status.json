@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5,
-   "RUNNING": 2
+   "PENDING": 5
   },
   "ended_24h": [
    {
@@ -60,6 +59,22 @@
     "jobid": "680174",
     "name": "q_2026-12-30a-episode-oracle",
     "state": "FAILED"
+   },
+   {
+    "elapsed": "00:20:52",
+    "end": "2026-12-30T20:43:22",
+    "exit": "0:0",
+    "jobid": "683503",
+    "name": "q_2026-12-30b-episode-oracle",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:20:52",
+    "end": "2026-12-30T20:43:22",
+    "exit": "0:0",
+    "jobid": "683672",
+    "name": "q_2026-12-30b-episode-oracle",
+    "state": "COMPLETED"
    }
   ],
   "squeue": [
@@ -111,26 +126,6 @@
     "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
-    "time_limit": "3:00:00"
-   },
-   {
-    "elapsed": "20:51",
-    "jobid": "683672",
-    "name": "q_2026-12-30b-episode-oracle",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn1214",
-    "start": "2026-12-30T20:22:30",
-    "state": "RUNNING",
-    "time_limit": "3:00:00"
-   },
-   {
-    "elapsed": "20:51",
-    "jobid": "683503",
-    "name": "q_2026-12-30b-episode-oracle",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn1235",
-    "start": "2026-12-30T20:22:30",
-    "state": "RUNNING",
     "time_limit": "3:00:00"
    }
   ]
@@ -16109,20 +16104,20 @@
    "waiting_for": null
   },
   "2026-12-30b-episode-oracle": {
-   "collected": null,
+   "collected": 1798660105.2972257,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798660105.2972252,
    "invalid": null,
    "jobid": "683672",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798655891.5213914,
    "waiting_for": null
   }
  },
- "updated": 1798659801.8732347
+ "updated": 1798662612.8904507
 }

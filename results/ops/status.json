@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5,
-   "RUNNING": 1
+   "PENDING": 5
   },
   "ended_24h": [
    {
@@ -52,6 +51,14 @@
     "jobid": "646900",
     "name": "q_2026-12-29e-answer-sampled-lorentz",
     "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:03:35",
+    "end": "2026-12-30T19:17:06",
+    "exit": "1:0",
+    "jobid": "680174",
+    "name": "q_2026-12-30a-episode-oracle",
+    "state": "FAILED"
    }
   ],
   "squeue": [
@@ -103,16 +110,6 @@
     "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
-    "time_limit": "3:00:00"
-   },
-   {
-    "elapsed": "1:03",
-    "jobid": "680174",
-    "name": "q_2026-12-30a-episode-oracle",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn3220",
-    "start": "2026-12-30T19:13:31",
-    "state": "RUNNING",
     "time_limit": "3:00:00"
    }
   ]
@@ -16075,20 +16072,20 @@
    "waiting_for": null
   },
   "2026-12-30a-episode-oracle": {
-   "collected": null,
+   "collected": 1798654792.0807335,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798654792.0807326,
    "invalid": null,
    "jobid": "680174",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "FAILED"
    ],
    "submit_error": null,
    "submitted": 1798649352.0665054,
    "waiting_for": null
   }
  },
- "updated": 1798654474.9650612
+ "updated": 1798654853.091325
 }

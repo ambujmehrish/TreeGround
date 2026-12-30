@@ -3,6 +3,7 @@ import torch
 
 from test_s2 import load_script
 from treeground import masks as M
+from treeground import several as SV
 from treeground.data import paco
 
 
@@ -47,7 +48,7 @@ def test_several_targets_and_row():
                  paco.Part(11, 2, "mug", "handle", rle(rect(5, 6, 5, 6))),
                  paco.Part(12, 1, "mug", "rim", rle(rect(2, 3, 0, 3))),
                  paco.Part(13, 5, "knife", "blade", rle(rect(6, 7, 0, 2)))]
-    ts = paco.several_targets(img)
+    ts = SV.several_targets(img)
     assert [(t["kind"], t["object"], t["part"], t["gt"]) for t in ts] == [
         ("objects", "mug", None, (1, 2)), ("parts", "mug", "handle", (10, 11))]
     assert eo.target_phrases(ts[1]) == ["the handle of the mug", "the mug"] and eo.target_phrases(ts[0]) == ["the mug"]

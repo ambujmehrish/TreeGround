@@ -18,13 +18,14 @@ import s3_pool as S3P  # noqa: E402
 import ta_pool_union as TPU  # noqa: E402
 import ta_train as TAT  # noqa: E402
 from treeground import masks as M  # noqa: E402
+from treeground import several as SV  # noqa: E402
 from treeground.data import paco  # noqa: E402
 from treeground.data.images import load_rgb  # noqa: E402
 from treeground.identity import manifest_inputs, open_proposals, open_queries, qwen_static  # noqa: E402
 from treeground.run import ProtocolError, assert_real_path, load_config, require_approved, start_run, write_json  # noqa: E402
 
 # Read-only oracle measurement for the sequential selection design (development only; no model is scored, nothing
-# is tuned). (1) Counts of several-mask targets (paco.several_targets) in the PACO-LVIS train and val annotations.
+# is tuned). (1) Counts of several-mask targets (SV.several_targets) in the PACO-LVIS train and val annotations.
 # (2) On the val pools of ta_train: the episode that always adds the mask with the largest exact IoU gain and
 # stops when no mask has a positive gain, on the object / part queries (against the best single mask and the
 # exact best union of two masks and best mask-minus-mask) and on the several-mask targets of a val image subset. The pool of
@@ -89,7 +90,7 @@ def several_row(t: dict, gts: list, pool_rles: list, pool: torch.Tensor, device:
 
 
 def count_targets(images: dict) -> dict:
-    rows = [t for img in images.values() for t in paco.several_targets(img)]
+    rows = [t for img in images.values() for t in SV.several_targets(img)]
     df = pd.DataFrame(rows, columns=["qid", "kind", "object", "part", "gt", "instances", "with_target"])
     out = {"images": len(images), "images_with_targets": int(df.qid.str.split("|").str[0].nunique()),
            "skipped_not_exhaustive_names": int(sum(len(img.not_exhaustive) for img in images.values()))}
@@ -127,7 +128,7 @@ def summarize_several(df: pd.DataFrame) -> dict:
 
 def several_images(wl: pd.DataFrame, annotated: dict, n_images: int, seed: int, rank: int, world: int) -> list:
     keys = wl[wl.role == "paco_val"].drop_duplicates("image_key").sort_values("image_key")
-    keys = keys[[bool(paco.several_targets(annotated[int(k.split(":")[1])])) for k in keys.image_key]]
+    keys = keys[[bool(SV.several_targets(annotated[int(k.split(":")[1])])) for k in keys.image_key]]
     pick = np.sort(np.random.default_rng(seed).choice(len(keys), size=min(n_images, len(keys)), replace=False))
     return list(keys.iloc[pick].itertuples())[rank::world]
 
@@ -171,7 +172,7 @@ def main() -> None:
         if image.shape[:2] != (img.h, img.w):
             raise ProtocolError(f"{key}: image {image.shape[:2]} differs from the annotation")
         g = by_sha.get(r.sha1)
-        targets = paco.several_targets(img) if key in several_keys else []
+        targets = SV.several_targets(img) if key in several_keys else []
         own = list(dict.fromkeys(p for t in g.text for p in S3P.phrases(t))) if g is not None else []
         plist = list(dict.fromkeys(own + [p for t in targets for p in target_phrases(t)]))
         nodes = capped.nodes(r.sha1, tau)["rles"]

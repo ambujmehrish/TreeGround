@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 6
+   "PENDING": 5,
+   "RUNNING": 1
   },
   "ended_24h": [
    {
@@ -11,30 +12,6 @@
     "jobid": "596163",
     "name": "rr_premise",
     "state": "CANCELLED"
-   },
-   {
-    "elapsed": "00:11:40",
-    "end": "2026-12-29T18:16:20",
-    "exit": "0:0",
-    "jobid": "628861",
-    "name": "q_2026-12-29d-answer-control-check",
-    "state": "COMPLETED"
-   },
-   {
-    "elapsed": "00:11:40",
-    "end": "2026-12-29T18:16:20",
-    "exit": "0:0",
-    "jobid": "628864",
-    "name": "q_2026-12-29d-answer-exact-lorentz-check",
-    "state": "COMPLETED"
-   },
-   {
-    "elapsed": "00:11:40",
-    "end": "2026-12-29T18:16:20",
-    "exit": "0:0",
-    "jobid": "628865",
-    "name": "q_2026-12-29d-answer-sampled-flat-check",
-    "state": "COMPLETED"
    },
    {
     "elapsed": "14:41:32",
@@ -90,16 +67,6 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "680174",
-    "name": "q_2026-12-30a-episode-oracle",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "2026-12-30T18:14:54",
-    "state": "PENDING",
-    "time_limit": "3:00:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "505087",
     "name": "q_2026-12-28a-policy-ceiling",
     "nodes": "1",
@@ -136,6 +103,16 @@
     "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
+    "time_limit": "3:00:00"
+   },
+   {
+    "elapsed": "1:03",
+    "jobid": "680174",
+    "name": "q_2026-12-30a-episode-oracle",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn3220",
+    "start": "2026-12-30T19:13:31",
+    "state": "RUNNING",
     "time_limit": "3:00:00"
    }
   ]
@@ -16106,12 +16083,12 @@
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "PENDING"
+    "RUNNING"
    ],
    "submit_error": null,
    "submitted": 1798649352.0665054,
    "waiting_for": null
   }
  },
- "updated": 1798650894.2759345
+ "updated": 1798654474.9650612
 }

@@ -1,0 +1,10 @@
+Could not refresh your Hugging Face access token: Cannot reach https://huggingface.co/oauth/token: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.. Will retry later.
+Traceback (most recent call last):
+  File "/leonardo_work/AIFAC_S07_041/TreeGround/scripts/ta_episode_oracle.py", line 220, in <module>
+    main()
+  File "/leonardo_work/AIFAC_S07_041/TreeGround/scripts/ta_episode_oracle.py", line 156, in main
+    _, queries = open_queries(qcfg, False, mhash, qwen_static(qcfg) if qcfg is not cfg else static)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/leonardo_work/AIFAC_S07_041/TreeGround/treeground/identity.py", line 115, in open_queries
+    raise ProtocolError(f"expected exactly one complete query cache for manifest {mhash[:12]} and the current "
+treeground.run.ProtocolError: expected exactly one complete query cache for manifest 3798bf46cad7 and the current code under /leonardo_scratch/large/userexternal/amehrish/treeground/cache/full/queries, found 0

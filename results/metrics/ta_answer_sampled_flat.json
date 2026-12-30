@@ -1,0 +1,244 @@
+{
+  "accumulation": 4,
+  "arm": "sampled",
+  "best_checkpoint": "best.pt",
+  "best_step": 2000,
+  "best_val_mean_iou": 0.5705341662636951,
+  "checkpoint_val_selector_success": 0.8561933534743202,
+  "deviation": "D53",
+  "deviations": [
+    "D10",
+    "D21",
+    "D41",
+    "D43",
+    "D44",
+    "D53"
+  ],
+  "eval_curve": [
+    {
+      "by_kind": {
+        "object": {
+          "mean_iou": 0.817405823996549,
+          "success@0.5": 0.9167904903417533
+        },
+        "part": {
+          "mean_iou": 0.458797036195975,
+          "success@0.5": 0.49473684210526314
+        }
+      },
+      "first_mean_iou": 0.5642794287614411,
+      "first_success@0.5": 0.6188811188811189,
+      "mean_iou": 0.5642794287614411,
+      "ops": {
+        "join": 0.0,
+        "stop": 1.0,
+        "sub": 0.0
+      },
+      "queries": 2288,
+      "radius_depth_spearman": 0.0763021950606977,
+      "selector_success": 0.8555891238670695,
+      "step": 0,
+      "success@0.5": 0.6188811188811189
+    },
+    {
+      "by_kind": {
+        "object": {
+          "mean_iou": 0.8128582976141762,
+          "success@0.5": 0.912332838038633
+        },
+        "part": {
+          "mean_iou": 0.4591554359871517,
+          "success@0.5": 0.4904024767801858
+        }
+      },
+      "first_mean_iou": 0.5631947829604854,
+      "first_success@0.5": 0.6145104895104895,
+      "mean_iou": 0.5631947829604854,
+      "ops": {
+        "join": 0.0,
+        "stop": 1.0,
+        "sub": 0.0
+      },
+      "queries": 2288,
+      "radius_depth_spearman": -0.1120372230658022,
+      "selector_success": 0.8495468277945619,
+      "step": 500,
+      "success@0.5": 0.6145104895104895
+    },
+    {
+      "by_kind": {
+        "object": {
+          "mean_iou": 0.8149902546360333,
+          "success@0.5": 0.9153046062407132
+        },
+        "part": {
+          "mean_iou": 0.45504236038188534,
+          "success@0.5": 0.4854489164086687
+        }
+      },
+      "first_mean_iou": 0.5609186422145084,
+      "first_success@0.5": 0.6118881118881119,
+      "mean_iou": 0.5609186422145084,
+      "ops": {
+        "join": 0.0,
+        "stop": 1.0,
+        "sub": 0.0
+      },
+      "queries": 2288,
+      "radius_depth_spearman": -0.1367347814313449,
+      "selector_success": 0.8459214501510574,
+      "step": 1000,
+      "success@0.5": 0.6118881118881119
+    },
+    {
+      "by_kind": {
+        "object": {
+          "mean_iou": 0.8205375804681507,
+          "success@0.5": 0.9212481426448736
+        },
+        "part": {
+          "mean_iou": 0.46228190949101583,
+          "success@0.5": 0.4972136222910217
+        }
+      },
+      "first_mean_iou": 0.5676604350887483,
+      "first_success@0.5": 0.6219405594405595,
+      "mean_iou": 0.5676604350887483,
+      "ops": {
+        "join": 0.0,
+        "stop": 1.0,
+        "sub": 0.0
+      },
+      "queries": 2288,
+      "radius_depth_spearman": -0.16129244486168245,
+      "selector_success": 0.8598187311178248,
+      "step": 1500,
+      "success@0.5": 0.6219405594405595
+    },
+    {
+      "by_kind": {
+        "object": {
+          "mean_iou": 0.8223853192637821,
+          "success@0.5": 0.9227340267459139
+        },
+        "part": {
+          "mean_iou": 0.4655831904314608,
+          "success@0.5": 0.49411764705882355
+        }
+      },
+      "first_mean_iou": 0.5705341662636951,
+      "first_success@0.5": 0.6201923076923077,
+      "mean_iou": 0.5705341662636951,
+      "ops": {
+        "join": 0.0,
+        "stop": 1.0,
+        "sub": 0.0
+      },
+      "queries": 2288,
+      "radius_depth_spearman": -0.14381614065188433,
+      "selector_success": 0.8574018126888218,
+      "step": 2000,
+      "success@0.5": 0.6201923076923077
+    },
+    {
+      "by_kind": {
+        "object": {
+          "mean_iou": 0.8186052748302015,
+          "success@0.5": 0.9197622585438335
+        },
+        "part": {
+          "mean_iou": 0.4663988884137742,
+          "success@0.5": 0.4972136222910217
+        }
+      },
+      "first_mean_iou": 0.5699980571455291,
+      "first_success@0.5": 0.6215034965034965,
+      "mean_iou": 0.5699980571455291,
+      "ops": {
+        "join": 0.0,
+        "stop": 1.0,
+        "sub": 0.0
+      },
+      "queries": 2288,
+      "radius_depth_spearman": -0.13459630896605573,
+      "selector_success": 0.859214501510574,
+      "step": 2500,
+      "success@0.5": 0.6215034965034965
+    },
+    {
+      "by_kind": {
+        "object": {
+          "mean_iou": 0.8213096986882429,
+          "success@0.5": 0.9227340267459139
+        },
+        "part": {
+          "mean_iou": 0.4658180501095507,
+          "success@0.5": 0.4972136222910217
+        }
+      },
+      "first_mean_iou": 0.5703835568811679,
+      "first_success@0.5": 0.6223776223776224,
+      "mean_iou": 0.5703835568811679,
+      "ops": {
+        "join": 0.0,
+        "stop": 1.0,
+        "sub": 0.0
+      },
+      "queries": 2288,
+      "radius_depth_spearman": -0.13400184013338431,
+      "selector_success": 0.8604229607250755,
+      "step": 3000,
+      "success@0.5": 0.6223776223776224
+    }
+  ],
+  "eval_images": 500,
+  "geometry": "flat",
+  "init_run": "$TG_RUNS/ta_pool_soft_fam/20261103T233400402055Z_4570a41b",
+  "init_step": 11000,
+  "label": "dev",
+  "layer": 36,
+  "selection": "PACO val fixed subset, mean IoU of the greedy answer over object and part queries",
+  "settings": {
+    "answer_weight": 1.0,
+    "arm": "sampled",
+    "dim": 256,
+    "eval_every": 500,
+    "eval_images": 500,
+    "geometry": "flat",
+    "head_lr": 0.0001,
+    "hidden": 1024,
+    "log_every": 10,
+    "lora_lr": 5e-05,
+    "max_radius": 6.0,
+    "policy_lr": 0.0003,
+    "samples": 8,
+    "soft_lr": 0.001,
+    "steps": 3000,
+    "stop_bias": 4.0,
+    "temp_init": 0.2,
+    "warmup_steps": 100
+  },
+  "smoke": false,
+  "training_counts": {
+    "answer_queries": 171858,
+    "grefcoco_train_pool:absent": 17377,
+    "grefcoco_train_pool:instances": 221324,
+    "grefcoco_train_pool:proposal_failures": 1519,
+    "grefcoco_train_pool:queries": 170792,
+    "grefcoco_train_pool:training_items": 32728,
+    "paco_train_pool:instances": 73877,
+    "paco_train_pool:proposal_failures": 8606,
+    "paco_train_pool:queries": 35777,
+    "paco_train_pool:training_items": 6636,
+    "paco_train_pool:unreachable_chains": 8957,
+    "pascal_part_train_pool:instances": 82122,
+    "pascal_part_train_pool:proposal_failures": 8062,
+    "pascal_part_train_pool:queries": 42338,
+    "pascal_part_train_pool:training_items": 3809,
+    "pascal_part_train_pool:unreachable_chains": 8227,
+    "trees_built_for_no_target_items": 0,
+    "uncovered_queries_added": 17654
+  },
+  "training_items": 43173,
+  "world_size": 1
+}

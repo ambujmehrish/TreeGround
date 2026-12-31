@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 13,
+   "PENDING": 12,
    "RUNNING": 1
   },
   "ended_24h": [
@@ -59,6 +59,14 @@
     "exit": "0:0",
     "jobid": "719399",
     "name": "q_2026-12-31b-episode-a-flat-pilot",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "01:25:27",
+    "end": "2026-12-31T23:03:05",
+    "exit": "0:0",
+    "jobid": "719401",
+    "name": "q_2026-12-31b-episode-a-lorentz-pilot",
     "state": "COMPLETED"
    },
    {
@@ -200,22 +208,12 @@
     "time_limit": "2:00:00"
    },
    {
-    "elapsed": "0:00",
+    "elapsed": "24:27",
     "jobid": "725705",
     "name": "q_2026-12-31c-episode-a-flat-pilot",
     "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "3:00:00"
-   },
-   {
-    "elapsed": "1:22:20",
-    "jobid": "719401",
-    "name": "q_2026-12-31b-episode-a-lorentz-pilot",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn2192",
-    "start": "2026-12-31T21:37:38",
+    "reason_or_nodelist": "lrdn1944",
+    "start": "2026-12-31T23:23:28",
     "state": "RUNNING",
     "time_limit": "3:00:00"
    }
@@ -16244,15 +16242,15 @@
    "waiting_for": null
   },
   "2026-12-31b-episode-a-lorentz-pilot": {
-   "collected": null,
+   "collected": 1798754732.6944456,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798754732.6944447,
    "invalid": null,
    "jobid": "719401",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798720930.9642093,
@@ -16267,12 +16265,12 @@
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "PENDING"
+    "RUNNING"
    ],
    "submit_error": null,
    "submitted": 1798730906.834087,
    "waiting_for": null
   }
  },
- "updated": 1798754398.603443
+ "updated": 1798757275.5462008
 }

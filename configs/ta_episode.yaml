@@ -1,0 +1,24 @@
+include: ta_pool_soft_fam.yaml
+# D54: sequential selection over the pool (scripts/ta_episode_train.py), continued from the trained
+# ta_pool_soft_fam checkpoint. One shared block; the arm files set stage, geometry and remove.
+ta_episode:
+  stage: A                  # A | B | control
+  geometry: flat            # flat | lorentz
+  remove: true              # false: the add-only arm
+  cap: 8                    # most actions in an episode
+  lam: 0.1                  # stage A: a score is fitted to exact gain / lam
+  samples: 8                # stage B: episodes drawn per query
+  hidden: 1024
+  max_radius: 6.0
+  calibration_batches: 8    # micro-batches the initial scales, temperature and radius are fitted on
+  head_only_steps: 0        # steps with the LLM, its LoRA and the checkpoint's heads frozen
+  episode_weight: 1.0
+  steps: 3000
+  warmup_steps: 100
+  head_lr: 1.0e-4
+  lora_lr: 5.0e-5
+  soft_lr: 1.0e-3
+  policy_lr: 3.0e-4
+  eval_every: 500
+  eval_images: 500
+  log_every: 10

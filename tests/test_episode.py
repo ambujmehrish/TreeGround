@@ -1,0 +1,139 @@
+import numpy as np
+import pytest
+import torch
+
+from test_s2 import load_script
+from treeground import episode as E
+from treeground import masks as M
+from treeground.run import ProtocolError, load_config
+from treeground.selector import Selector
+
+
+def rect(y0, y1, x0, x1, h=8, w=8):
+    m = np.zeros((h, w), np.uint8)
+    m[y0:y1, x0:x1] = 1
+    return m
+
+
+def cell(pool, gts):
+    c = E.cells(M.encode(np.stack(pool)), M.encode(np.stack(gts)) if gts else [])
+    return {k: v.float() for k, v in c.items()}
+
+
+def pixel_iou(a, b):
+    u = np.logical_or(a, b).sum()
+    return 1.0 if u == 0 else np.logical_and(a, b).sum() / u
+
+
+def test_cells_give_exact_gains_and_state_features():
+    rng = np.random.default_rng(0)
+    pool = [(rng.random((8, 8)) < 0.4).astype(np.uint8) for _ in range(6)]
+    gt = (rng.random((8, 8)) < 0.3).astype(np.uint8)
+    c = cell(pool, [gt])
+    assert np.isclose(float((c["size"] * c["gt"]).sum()), gt.mean())
+    st, added, removed = E.State(6, c["masks"].shape[1], "cpu"), np.zeros((8, 8), bool), np.zeros((8, 8), bool)
+    for i, remove in [(0, False), (3, False), (1, True), (4, False)]:
+        v = E.action_values(c["masks"], c["size"], c["gt"], st)
+        ans = added & ~removed
+        assert np.isclose(float(v["iou"]), pixel_iou(ans, gt), atol=1e-5)
+        for j in range(6):
+            assert np.isclose(float(v["add"][j]), pixel_iou((added | pool[j].astype(bool)) & ~removed, gt)
+                              - pixel_iou(ans, gt), atol=1e-5)
+            assert np.isclose(float(v["remove"][j]), pixel_iou(ans & ~pool[j].astype(bool), gt) - pixel_iou(ans, gt),
+                              atol=1e-5)
+            assert np.isclose(float(v["covered"][j]), (ans & pool[j].astype(bool)).sum() / max(pool[j].sum(), 1),
+                              atol=1e-5)
+            assert bool(v["remove_ok"][j]) == (not st.used[j] and (ans & pool[j].astype(bool)).any())
+        st.apply(c["masks"], i, remove)
+        added, removed = (added, removed | pool[i].astype(bool)) if remove else (added | pool[i].astype(bool), removed)
+    empty = cell(pool, [])
+    v = E.action_values(empty["masks"], empty["size"], empty["gt"], E.State(6, empty["masks"].shape[1], "cpu"))
+    assert float(v["iou"]) == 1.0 and bool((v["add"] == -1).all())
+
+
+@pytest.mark.parametrize("geometry", E.GEOMETRIES)
+def test_geometry_and_policy_start(geometry):
+    torch.manual_seed(0)
+    u, v = torch.randn(8).double() * 0.4, torch.randn(5, 8).double() * 0.4
+    d = E.distance(geometry, u, v)
+    assert d.shape == (5,) and bool((d > 0).all()) and float(E.distance(geometry, u, u[None])) < 2e-3
+    assert torch.allclose(E.moved(geometry, u, torch.zeros(8).double(), 6.0), u, atol=1e-6)
+    far = E.moved(geometry, u, torch.ones(8).double() * 0.2, 6.0)
+    assert np.isclose(float(E.distance(geometry, u, far[None])), float((torch.ones(8) * 0.2).norm()), atol=1e-3)
+    if geometry == "lorentz":
+        o = torch.zeros(8).double()
+        assert torch.allclose(E.distance(geometry, o, v), v.norm(dim=-1), atol=1e-4)
+    pol = E.EpisodePolicy(Selector(16, 16), 16, geometry, 32, 6.0, True)
+    probe, states = torch.randn(16), torch.randn(3, 16)
+    u0, w0, _ = pol.points(probe, states)
+    assert torch.allclose(u0, w0) and all(torch.allclose(a, u0) for a in pol.step(u0, w0, u0, False))
+
+
+@pytest.mark.parametrize("geometry", E.GEOMETRIES)
+def test_rollout_losses_and_fixed_point(geometry):
+    torch.manual_seed(0)
+    pool = [rect(0, 4, 0, 4), rect(1, 3, 1, 3), rect(5, 7, 5, 7)]
+    c = cell(pool, [rect(0, 4, 0, 4) - rect(1, 3, 1, 3)])
+    pol = E.EpisodePolicy(Selector(16, 16), 16, geometry, 32, 6.0, True)
+    probe, states = torch.randn(16), torch.randn(3, 16)
+    cal = E.calibrate(pol, [(probe, states, c)], 0.1)
+    assert cal["temperature"] > 0 and np.isfinite(cal["add_radius"])
+    loss, ep = E.stage_a_loss(pol, probe, states, c, 8, 0.1)
+    loss.backward()
+    assert np.isfinite(float(loss)) and pol.want.net[0].weight.grad.abs().sum() > 0 and 0 <= ep["iou"] <= 1
+    assert len(ep["actions"]) <= 8 and len({i for i, _ in ep["actions"]}) == len(ep["actions"])
+    pol.zero_grad()
+    loss, ep = E.stage_b_loss(pol, probe, states, c, 8, 4)
+    loss.backward()
+    assert np.isfinite(float(loss)) and 0 <= ep["greedy_iou"] <= 1
+    capped = E.rollout(pol, probe, states, c, 1, "sample")
+    assert len(capped["actions"]) <= 1
+    addonly = E.EpisodePolicy(Selector(16, 16), 16, geometry, 32, 6.0, False)
+    assert not any(r for _, r in E.rollout(addonly, probe, states, c, 8, "sample")["actions"])
+
+    class Exact(E.EpisodePolicy):
+        def scores(self, u, w, v, tau, vals):
+            ok = torch.cat([vals["add_ok"], vals["remove_ok"]])
+            return torch.cat([vals["add"], vals["remove"]]).double() / 0.1, ok
+    exact = Exact(Selector(16, 16), 16, geometry, 32, 6.0, True)
+    ep = E.rollout(exact, probe, states, c, 8, "greedy", 0.1)
+    assert ep["actions"] == [(0, False), (1, True)] and np.isclose(ep["iou"], 1.0) and float(ep["fit"]) < 1e-12
+    assert ep["trace"][-1]["stop"] and ep["trace"][-1]["best_gain"] <= 0
+
+
+def test_training_script_settings_and_stats(monkeypatch):
+    for v in ("TG_CACHE", "TG_DATA", "TG_ROOT", "TG_RUNS", "TG_SLURM_ACCOUNT"):
+        monkeypatch.setenv(v, "/x")
+    te = load_script("ta_episode_train")
+    names = {}
+    for name in ("a_flat", "a_lorentz", "a_flat_pilot", "a_lorentz_pilot"):
+        cfg = load_config(te.ROOT / "configs" / f"ta_episode_{name}.yaml")
+        e, c = te.settings(cfg)
+        names[name] = te.stage(cfg)
+        assert c["variant"] == "pool_soft_fam" and c["steps"] == (200 if "pilot" in name else 3000)
+    assert names == {"a_flat": "ta_episode_a_flat", "a_lorentz": "ta_episode_a_lorentz",
+                     "a_flat_pilot": "ta_episode_a_flat_pilot", "a_lorentz_pilot": "ta_episode_a_lorentz_pilot"}
+    cfg = load_config(te.ROOT / "configs" / "ta_episode.yaml")
+    cfg["ta_episode"].update(stage="B")
+    with pytest.raises(ProtocolError):
+        te.settings(cfg)
+    cfg["ta_episode"].update(stage="A", remove=False)
+    assert te.stage(cfg) == "ta_episode_a_flat_addonly"
+    cfg["ta_episode"]["stage"] = "mock"
+    with pytest.raises(ProtocolError):
+        te.settings(cfg)
+    ep = {"iou": 0.6, "actions": [(0, False), (2, True)], "move": 0.1,
+          "trace": [{"p_stop": 0.1, "best_gain": 0.5, "stop": False, "gain": 0.5},
+                    {"p_stop": 0.2, "best_gain": 0.1, "stop": False, "gain": -0.1},
+                    {"p_stop": 0.9, "best_gain": 0.2, "stop": True, "gain": 0.0}]}
+    sums = {k: 0.0 for k in te.STAT_KEYS}
+    for k, v in te.episode_stats(ep, 3).items():
+        sums[k] += v
+    row = te.stat_row(sums)
+    assert row["length_several_targets"] == 2 and row["early_stop"] == 1.0 and row["wasted_per_action"] == 0.5
+    assert row["removes"] == 1 and np.isclose(row["p_stop_step2"], 0.9) and row["length_one_target"] == 0
+    index = {"k": [{"qid": "a", "kind": "referring", "text": "x <SEL>", "rles": [1, 2]},
+                   {"qid": "b", "kind": "referring", "text": "y <SEL>", "rles": []}]}
+    from types import SimpleNamespace
+    items = [SimpleNamespace(key="k", absent=False, queries=[])]
+    assert te.add_uncovered(items, index) == 1 and items[0].queries[0].qid == "a"

@@ -1,0 +1,11 @@
+include: ta_episode_a_lorentz.yaml
+# Pilot of the D54 stage A training on the real pool caches: 100 head-only steps, then 100 with everything
+# trained; evaluated at steps 0, 100 and 200 on 100 val images. Own stage; never a result.
+ta_episode:
+  stage_suffix: _pilot
+  steps: 200
+  warmup_steps: 10
+  head_only_steps: 100
+  eval_every: 100
+  eval_images: 100
+  log_every: 5

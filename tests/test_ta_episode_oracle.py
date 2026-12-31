@@ -27,11 +27,21 @@ def test_greedy_gain_adds_until_no_gain_and_shows_the_trap():
     assert np.allclose(eo.greedy_gain(pool, gt, 1), [0.5])
     part = flat(rect(0, 4, 0, 2))[0]
     big, a, b = rect(0, 5, 0, 2), rect(0, 2, 0, 2), rect(2, 4, 0, 2)
-    row = eo.single_row("q", "part", part, flat(big, a, b))
+    row = eo.single_row("q", "part", part, flat(big, a, b), eo.cells(flat(big, a, b)))
     assert np.isclose(row["single"], 0.8) and np.isclose(row["greedy"], 0.8) and row["adds"] == 1
     assert np.isclose(row["best_union2"], 1.0) and row["trap"] and not row["minus_better"]
     ring = flat(rect(0, 4, 0, 4) - rect(1, 3, 1, 3))[0]
-    row = eo.single_row("q", "part", ring, flat(rect(0, 4, 0, 4), rect(1, 3, 1, 3)))
+    pool = flat(rect(0, 4, 0, 4), rect(1, 3, 1, 3))
+    row = eo.single_row("q", "part", ring, pool, eo.cells(pool))
+    assert np.isclose(row["add_remove"], 1.0) and row["removes"] == 1 and np.isclose(row["cells"], 1.0)
+    assert np.isclose(row["greedy"], 0.75)
+    cell, sizes = eo.cells(pool)
+    assert sorted(sizes.tolist()) == [4.0, 12.0] and int((cell < 0).sum()) == 48
+    cross = flat(rect(0, 4, 0, 2), rect(0, 2, 0, 4))
+    corner = flat(rect(0, 2, 0, 2))[0]
+    assert np.isclose(eo.cell_ceiling(*eo.cells(cross), corner), 1.0)
+    assert np.isclose(eo.at(eo.add_remove(cross, corner, 8)[0], 8), 0.5)
+    assert eo.add_remove(cross[:0], corner, 8) == ([], 0) and eo.cell_ceiling(*eo.cells(cross[:0]), corner) == 0.0
     assert np.isclose(row["best_minus"], 1.0) and row["minus_better"] and not row["trap"]
     assert eo.best_pairs(flat(big), part) == (0.0, 0.0)
 
@@ -55,7 +65,8 @@ def test_several_targets_and_row():
     gts = paco.gt_rles(img)
     pool_masks = [rect(0, 1, 0, 1), rect(0, 3, 0, 3)]
     pool = [rle(m) for m in pool_masks]
-    row = eo.several_row(ts[1], [gts[a] for a in ts[1]["gt"]], pool, flat(*pool_masks), "cpu")
+    row = eo.several_row(ts[1], [gts[a] for a in ts[1]["gt"]], pool, flat(*pool_masks), eo.cells(flat(*pool_masks)), "cpu")
+    assert np.isclose(row["cells"], 0.5) and np.isclose(row["add_remove"], 0.5) and row["removes"] == 0
     assert row["masks"] == 2 and row["masks_covered"] == 0.5 and not row["all_masks_covered"]
     assert np.isclose(row["single"], 0.5) and np.isclose(row["greedy"], 0.5) and row["adds"] == 1
     counts = eo.count_targets({1: img})

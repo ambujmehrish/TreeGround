@@ -146,7 +146,8 @@ def episode_loss(policy, readout, out, mb: dict, layer: int, device: str, e: dic
         probe, states, _ = TAA.policy_inputs(readout, out, mb["seqs"][b], b, s["nodes"], layer, device)
         cell = to_device(s["cells"], device)
         if e["stage"] == "A":
-            loss, ep = EP.stage_a_loss(policy, probe, states, cell, int(e["cap"]), float(e["lam"]))
+            loss, ep = EP.stage_a_loss(policy, probe, states, cell, int(e["cap"]), float(e["lam"]),
+                                           float(e["expert_mix"]))
         else:
             loss, ep = EP.stage_b_loss(policy, probe, states, cell, int(e["cap"]), int(e["samples"]))
         losses.append(loss)

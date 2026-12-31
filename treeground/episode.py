@@ -150,10 +150,11 @@ def logits(scores: torch.Tensor, ok: torch.Tensor) -> torch.Tensor:
 
 
 def rollout(policy: EpisodePolicy, probe: torch.Tensor, states: torch.Tensor, cell: dict, cap: int, mode: str,
-            lam: float | None = None) -> dict:
-    # one episode. mode "sample" draws actions from the policy, "greedy" takes the most likely one. With lam, the
-    # stage A loss is accumulated: squared error between every valid action's score and its exact gain / lam at
-    # each visited state.
+            lam: float | None = None, expert: float = 0.0) -> dict:
+    # one episode. mode "greedy" takes the best-scored action; "mixed" takes it too, except with probability
+    # expert the action of largest exact gain (stop if none is positive); "sample" draws among the actions scored
+    # above stop, and stop. With lam, the stage A loss is accumulated: squared error between every valid action's
+    # score and its exact gain / lam at each visited state.
     masks, size, gt = cell["masks"], cell["size"], cell["gt"]
     n = len(masks)
     u, w, v = policy.points(probe, states)
@@ -173,7 +174,13 @@ def rollout(policy: EpisodePolicy, probe: torch.Tensor, states: torch.Tensor, ce
         if len(actions) == cap:
             trace.append({"p_stop": p_stop, "best_gain": best, "stop": True, "gain": 0.0})
             break
-        a = int(lg.argmax()) if mode == "greedy" else int(torch.distributions.Categorical(logits=lg).sample())
+        if mode == "sample":
+            lg = lg.masked_fill(torch.cat([scores.detach() <= 0, scores.new_zeros(1, dtype=torch.bool)]), -math.inf)
+            a = int(torch.distributions.Categorical(logits=lg).sample())
+        elif mode == "mixed" and float(torch.rand(())) < expert:
+            a = int(gains.masked_fill(~ok, -math.inf).argmax()) if best > 0 else 2 * n
+        else:
+            a = int(lg.argmax())
         logp.append(torch.log_softmax(lg, 0)[a])
         stop = a == 2 * n
         trace.append({"p_stop": p_stop, "best_gain": best, "stop": stop, "gain": 0.0 if stop else float(gains[a])})
@@ -190,8 +197,9 @@ def rollout(policy: EpisodePolicy, probe: torch.Tensor, states: torch.Tensor, ce
             "move": float((u - policy.points(probe, states)[0]).norm().detach())}
 
 
-def stage_a_loss(policy: EpisodePolicy, probe, states, cell: dict, cap: int, lam: float) -> tuple[torch.Tensor, dict]:
-    ep = rollout(policy, probe, states, cell, cap, "sample", lam)
+def stage_a_loss(policy: EpisodePolicy, probe, states, cell: dict, cap: int, lam: float, expert: float
+                 ) -> tuple[torch.Tensor, dict]:
+    ep = rollout(policy, probe, states, cell, cap, "mixed", lam, expert)
     return ep["fit"], ep
 
 

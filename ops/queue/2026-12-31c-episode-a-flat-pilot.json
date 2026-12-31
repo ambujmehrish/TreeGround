@@ -1,0 +1,9 @@
+{
+ "id": "2026-12-31c-episode-a-flat-pilot",
+ "what": "D54 stage A re-pilot on real data, flat, states visited by greedy/exact-best mix, no-target queries included: 100 head-only steps then 100 full; never a result",
+ "script": "q_gpu.sbatch",
+ "env": {"TG_PY": "scripts/ta_episode_train.py", "TG_ARGS": "--config configs/ta_episode_a_flat_pilot.yaml"},
+ "sbatch": {"time": "03:00:00"},
+ "after": ["2026-12-31b-episode-a-lorentz-pilot"],
+ "collect": true
+}

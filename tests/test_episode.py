@@ -79,7 +79,9 @@ def test_rollout_losses_and_fixed_point(geometry):
     cal = E.calibrate(pol, [(probe, states, c)], 0.1)
     assert cal["temperature"] > 0 and np.isfinite(cal["add_radius"])
     assert np.isclose(float(pol.points(probe, states)[2].norm(dim=-1).mean()), 1.0, atol=1e-4)
-    loss, ep = E.stage_a_loss(pol, probe, states, c, 8, 0.1)
+    oracle = E.rollout(pol, probe, states, c, 8, "mixed", 0.1, 1.0)
+    assert oracle["actions"] == [(0, False), (1, True)] and np.isclose(oracle["iou"], 1.0)
+    loss, ep = E.stage_a_loss(pol, probe, states, c, 8, 0.1, 0.5)
     loss.backward()
     assert np.isfinite(float(loss)) and pol.want.net[0].weight.grad.abs().sum() > 0 and 0 <= ep["iou"] <= 1
     assert len(ep["actions"]) <= 8 and len({i for i, _ in ep["actions"]}) == len(ep["actions"])

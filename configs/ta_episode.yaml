@@ -7,6 +7,7 @@ ta_episode:
   remove: true              # false: the add-only arm
   cap: 8                    # most actions in an episode
   lam: 0.1                  # stage A: a score is fitted to exact gain / lam
+  expert_mix: 0.5           # stage A: share of steps that follow the action of largest exact gain
   samples: 8                # stage B: episodes drawn per query
   hidden: 1024
   max_radius: 6.0

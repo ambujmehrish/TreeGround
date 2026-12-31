@@ -1,10 +1,34 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 3,
+   "PENDING": 5,
    "RUNNING": 1
   },
   "ended_24h": [
+   {
+    "elapsed": "05:43:08",
+    "end": "2026-12-31T13:15:53",
+    "exit": "0:0",
+    "jobid": "229195",
+    "name": "fact-wavedec",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:37:15",
+    "end": "2026-12-31T13:54:40",
+    "exit": "0:0",
+    "jobid": "229197",
+    "name": "fact-eval-base",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:35:30",
+    "end": "2026-12-31T13:52:55",
+    "exit": "0:0",
+    "jobid": "229199",
+    "name": "fact-eval-base",
+    "state": "COMPLETED"
+   },
    {
     "elapsed": "00:00:00",
     "end": "2026-12-30T14:28:01",
@@ -22,35 +46,11 @@
     "state": "COMPLETED"
    },
    {
-    "elapsed": "14:33:43",
-    "end": "2026-12-30T14:12:45",
-    "exit": "0:0",
-    "jobid": "646895",
-    "name": "q_2026-12-29e-answer-exact-flat",
-    "state": "COMPLETED"
-   },
-   {
     "elapsed": "14:55:11",
     "end": "2026-12-30T14:26:21",
     "exit": "0:0",
     "jobid": "646896",
     "name": "q_2026-12-29e-answer-exact-lorentz",
-    "state": "COMPLETED"
-   },
-   {
-    "elapsed": "14:38:34",
-    "end": "2026-12-30T14:09:44",
-    "exit": "0:0",
-    "jobid": "646898",
-    "name": "q_2026-12-29e-answer-sampled-flat",
-    "state": "COMPLETED"
-   },
-   {
-    "elapsed": "14:38:48",
-    "end": "2026-12-30T14:09:58",
-    "exit": "0:0",
-    "jobid": "646900",
-    "name": "q_2026-12-29e-answer-sampled-lorentz",
     "state": "COMPLETED"
    },
    {
@@ -105,23 +105,43 @@
   "squeue": [
    {
     "elapsed": "0:00",
-    "jobid": "229199",
-    "name": "fact-eval-base",
+    "jobid": "719557",
+    "name": "rerank_list",
     "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
+    "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
-    "time_limit": "2:00:00"
+    "time_limit": "1:00:00"
    },
    {
     "elapsed": "0:00",
-    "jobid": "229197",
-    "name": "fact-eval-base",
+    "jobid": "719560",
+    "name": "rerank_list",
     "nodes": "1",
     "reason_or_nodelist": "(Dependency)",
     "start": "N/A",
     "state": "PENDING",
-    "time_limit": "2:00:00"
+    "time_limit": "2:30:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "719561",
+    "name": "rerank_list",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "3:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "719401",
+    "name": "q_2026-12-31b-episode-a-lorentz-pilot",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "3:00:00"
    },
    {
     "elapsed": "0:00",
@@ -134,14 +154,14 @@
     "time_limit": "2:00:00"
    },
    {
-    "elapsed": "5:42:51",
-    "jobid": "229195",
-    "name": "fact-wavedec",
+    "elapsed": "26:20",
+    "jobid": "719399",
+    "name": "q_2026-12-31b-episode-a-flat-pilot",
     "nodes": "1",
-    "reason_or_nodelist": "lrdn2264",
-    "start": "2026-12-31T07:32:45",
+    "reason_or_nodelist": "lrdn2891",
+    "start": "2026-12-31T13:52:00",
     "state": "RUNNING",
-    "time_limit": "9:00:00"
+    "time_limit": "3:00:00"
    }
   ]
  },
@@ -167,7 +187,9 @@
   "2026-12-29e-answer-sampled-lorentz",
   "2026-12-30a-episode-oracle",
   "2026-12-30b-episode-oracle",
-  "2026-12-31a-episode-oracle"
+  "2026-12-31a-episode-oracle",
+  "2026-12-31b-episode-a-flat-pilot",
+  "2026-12-31b-episode-a-lorentz-pilot"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -16148,7 +16170,37 @@
    "submit_error": null,
    "submitted": 1798714001.381264,
    "waiting_for": null
+  },
+  "2026-12-31b-episode-a-flat-pilot": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "719399",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798720927.2247071,
+   "waiting_for": null
+  },
+  "2026-12-31b-episode-a-lorentz-pilot": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "719401",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798720930.9642093,
+   "waiting_for": null
   }
  },
- "updated": 1798719336.4686563
+ "updated": 1798723100.5742197
 }

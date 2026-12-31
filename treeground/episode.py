@@ -208,9 +208,9 @@ def calibrate(policy: EpisodePolicy, batches: list[tuple], lam: float) -> dict:
     # initial scales, temperature and add radius from real training samples: points rescaled to mean length 1,
     # then the least-squares line of exact first-step gain / lam on the query-node distance
     with torch.no_grad():
-        pts = [policy.points(p, s) for p, s, _ in batches]
-        policy.log_scale.copy_(-torch.log(torch.stack([torch.stack([u.norm() for u, _, _ in pts]).mean(),
-                                                         torch.cat([v.norm(dim=-1) for _, _, v in pts]).mean()])))
+        policy.log_scale.copy_(-torch.log(torch.stack([
+            torch.stack([policy.want(p.float()).norm() for p, _, _ in batches]).mean(),
+            torch.cat([policy.node(s.float()).norm(dim=-1) for _, s, _ in batches]).mean()])))
         d, y = [], []
         for p, s, c in batches:
             u, _, v = policy.points(p, s)

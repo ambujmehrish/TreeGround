@@ -66,14 +66,14 @@ def settings(cfg: dict) -> tuple[dict, dict]:
 def target_index(cfg: dict, sources: list[str], mhash: str, rank: int, world: int) -> dict[str, list[dict]]:
     # image key -> the object / part / referring queries of the training sources with their target masks (none
     # for a no-target query), from the generator the pool caches were built from
-    ident = {"manifest": mhash, "sources": sorted(sources), "targets": "all"}
+    ident = {"manifest": mhash, "sources": sorted(sources), "targets": "all+absent"}
     path = Path(cfg["cache_root"]) / "full" / "episode_targets" / f"{canonical_hash(ident)[:16]}.pt"
     if rank == 0 and not path.exists():
         index: dict[str, list[dict]] = {}
         for source in sources:
             for key, _, queries, _ in S1C.items(cfg, source, 0, 1):
                 rows = [{"qid": qid, "kind": kind, "text": text, "rles": list(gts or [])}
-                        for qid, kind, text, gts in queries if kind in ("object", "part", "referring")]
+                        for qid, kind, text, gts in queries if kind in ("object", "part", "referring", "absent")]
                 if rows:
                     index[key] = rows
         path.parent.mkdir(parents=True, exist_ok=True)

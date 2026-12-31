@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 9,
-   "RUNNING": 1
+   "PENDING": 9
   },
   "ended_24h": [
    {
@@ -78,6 +77,14 @@
     "state": "COMPLETED"
    },
    {
+    "elapsed": "01:27:05",
+    "end": "2026-12-31T15:19:05",
+    "exit": "0:0",
+    "jobid": "719399",
+    "name": "q_2026-12-31b-episode-a-flat-pilot",
+    "state": "COMPLETED"
+   },
+   {
     "elapsed": "00:09:17",
     "end": "2026-12-31T14:48:48",
     "exit": "0:0",
@@ -129,16 +136,6 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "719561",
-    "name": "rerank_list",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "3:00:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "722952",
     "name": "fact-wavedec",
     "nodes": "1",
@@ -146,6 +143,16 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1-00:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "719561",
+    "name": "rerank_list",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "3:00:00"
    },
    {
     "elapsed": "0:00",
@@ -162,7 +169,7 @@
     "jobid": "719401",
     "name": "q_2026-12-31b-episode-a-lorentz-pilot",
     "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
+    "reason_or_nodelist": "(None)",
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "3:00:00"
@@ -176,16 +183,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:00:00"
-   },
-   {
-    "elapsed": "1:25:46",
-    "jobid": "719399",
-    "name": "q_2026-12-31b-episode-a-flat-pilot",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn2891",
-    "start": "2026-12-31T13:52:00",
-    "state": "RUNNING",
-    "time_limit": "3:00:00"
    }
   ]
  },
@@ -16196,15 +16193,15 @@
    "waiting_for": null
   },
   "2026-12-31b-episode-a-flat-pilot": {
-   "collected": null,
+   "collected": 1798726973.1807125,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798726973.1807115,
    "invalid": null,
    "jobid": "719399",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798720927.2247071,
@@ -16226,5 +16223,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798726666.6232572
+ "updated": 1798727041.7846267
 }

@@ -1,8 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 4,
-   "RUNNING": 1
+   "PENDING": 3,
+   "RUNNING": 2
   },
   "ended_24h": [
    {
@@ -54,6 +54,14 @@
     "state": "COMPLETED"
    },
    {
+    "elapsed": "00:00:00",
+    "end": "2026-12-31T10:05:14",
+    "exit": "0:0",
+    "jobid": "671783",
+    "name": "rr_premise1",
+    "state": "CANCELLED"
+   },
+   {
     "elapsed": "00:03:35",
     "end": "2026-12-30T19:17:06",
     "exit": "1:0",
@@ -85,7 +93,7 @@
     "name": "q_2026-12-28a-policy-ceiling",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2026-12-31T10:06:57",
     "state": "PENDING",
     "time_limit": "2:00:00"
    },
@@ -110,17 +118,7 @@
     "time_limit": "2:00:00"
    },
    {
-    "elapsed": "0:00",
-    "jobid": "671783",
-    "name": "rr_premise1",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "3:00:00"
-   },
-   {
-    "elapsed": "1:31:58",
+    "elapsed": "2:34:12",
     "jobid": "229195",
     "name": "fact-wavedec",
     "nodes": "1",
@@ -128,6 +126,16 @@
     "start": "2026-12-31T07:32:45",
     "state": "RUNNING",
     "time_limit": "9:00:00"
+   },
+   {
+    "elapsed": "1:02",
+    "jobid": "709783",
+    "name": "rr_premise1",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn0200",
+    "start": "2026-12-31T10:05:55",
+    "state": "RUNNING",
+    "time_limit": "3:00:00"
    }
   ]
  },
@@ -16120,5 +16128,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798704283.831481
+ "updated": 1798708017.4662116
 }

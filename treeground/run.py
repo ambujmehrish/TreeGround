@@ -1138,6 +1138,33 @@ PROPOSED_DEVIATIONS = [
                   "(ta_pool_union); user decisions 2026-12-28",
         "expected_impact": "new diagnostics and training runs; no existing run or result changes",
     },
+    {
+        "id": "D54",
+        "spec_section": "follow-up study (not part of the submitted paper): sequential selection over the pool",
+        "change": "replaces the answer space of D53. One LLM pass, then an episode in the selection head: at each "
+                  "step add a pool node, remove a pool node that overlaps the current answer, or stop; the answer "
+                  "is the union of the added nodes minus the union of the removed ones, each node used once, at "
+                  "most 8 steps. The query maps to a point that moves after every step; a node is scored by "
+                  "(query radius - distance) / temperature and stop has score 0, so the episode ends when no node "
+                  "is inside the query's ball; a second query point scores removals. Unnormalised distance in "
+                  "both geometries: Euclidean, or geodesic on the hyperboloid of curvature -1 with the move by "
+                  "transport and exponential map. Training: exact IoU gain of every action at the states the "
+                  "policy visits (all-action policy gradient), and a sampled arm (REINFORCE on the episode "
+                  "return); an add-only arm; a control arm continuing pool_soft_fam with its own loss. The "
+                  "episode objective replaces the selection loss on all mask queries, the LM loss on text queries "
+                  "stays. One test-time rule on every benchmark: the greedy episode, an empty answer means no "
+                  "target. Several-mask targets (every instance of an object, one part over its instances) are "
+                  "built from the PACO annotations by treeground/several.py. The pool is unchanged: grid nodes "
+                  "and the top 3 SAM 3 text instances per phrase; no second LLM pass, no further SAM 3 proposals. "
+                  "Fallback if the episode does not train: independent per-node inclusion with the soft-IoU "
+                  "objective and its sampled counterpart",
+        "reason": "the D53 runs never left 'stop' (2026-12-30); user decisions 2026-12-30/31: a variable number "
+                  "of masks, stopping decided by the query, RL as sequential selection, pool unchanged, removal "
+                  "included. Val oracle (ta_episode_oracle): single parts 57.4 best node, 59.8 greedy add, 65.3 "
+                  "add and remove, 71.8 cell bound; part over instances 42.6 / 57.1 / 61.3 / 67.3; greedy add is "
+                  "below the best pair union on 4.3% of queries",
+        "expected_impact": "new training code, pilot and runs; no existing run or result changes",
+    },
 ]
 
 

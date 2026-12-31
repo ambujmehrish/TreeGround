@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 12,
-   "RUNNING": 1
+   "PENDING": 12
   },
   "ended_24h": [
    {
@@ -83,6 +82,14 @@
     "exit": "0:0",
     "jobid": "721224",
     "name": "fact-tripwires",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "01:18:54",
+    "end": "2027-01-01T00:42:22",
+    "exit": "0:0",
+    "jobid": "725705",
+    "name": "q_2026-12-31c-episode-a-flat-pilot",
     "state": "COMPLETED"
    }
   ],
@@ -206,16 +213,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:00:00"
-   },
-   {
-    "elapsed": "1:17:19",
-    "jobid": "725705",
-    "name": "q_2026-12-31c-episode-a-flat-pilot",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn1944",
-    "start": "2026-12-31T23:23:28",
-    "state": "RUNNING",
-    "time_limit": "3:00:00"
    }
   ]
  },
@@ -16257,20 +16254,20 @@
    "waiting_for": null
   },
   "2026-12-31c-episode-a-flat-pilot": {
-   "collected": null,
+   "collected": 1798760763.2246687,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798760763.2246675,
    "invalid": null,
    "jobid": "725705",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798730906.834087,
    "waiting_for": null
   }
  },
- "updated": 1798760447.3973193
+ "updated": 1798761127.8420913
 }

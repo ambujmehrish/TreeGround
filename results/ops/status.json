@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 5,
+   "PENDING": 9,
    "RUNNING": 1
   },
   "ended_24h": [
@@ -27,30 +27,6 @@
     "exit": "0:0",
     "jobid": "229199",
     "name": "fact-eval-base",
-    "state": "COMPLETED"
-   },
-   {
-    "elapsed": "00:00:00",
-    "end": "2026-12-30T14:28:01",
-    "exit": "0:0",
-    "jobid": "596163",
-    "name": "rr_premise",
-    "state": "CANCELLED"
-   },
-   {
-    "elapsed": "14:41:32",
-    "end": "2026-12-30T14:22:13",
-    "exit": "0:0",
-    "jobid": "646894",
-    "name": "q_2026-12-29e-answer-control",
-    "state": "COMPLETED"
-   },
-   {
-    "elapsed": "14:55:11",
-    "end": "2026-12-30T14:26:21",
-    "exit": "0:0",
-    "jobid": "646896",
-    "name": "q_2026-12-29e-answer-exact-lorentz",
     "state": "COMPLETED"
    },
    {
@@ -100,6 +76,14 @@
     "jobid": "714073",
     "name": "q_2026-12-31a-episode-oracle",
     "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:09:17",
+    "end": "2026-12-31T14:48:48",
+    "exit": "0:0",
+    "jobid": "721224",
+    "name": "fact-tripwires",
+    "state": "COMPLETED"
    }
   ],
   "squeue": [
@@ -112,6 +96,26 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "722960",
+    "name": "fact-eval-base",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "2:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "722958",
+    "name": "fact-eval-base",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "2:00:00"
    },
    {
     "elapsed": "0:00",
@@ -135,6 +139,26 @@
    },
    {
     "elapsed": "0:00",
+    "jobid": "722952",
+    "name": "fact-wavedec",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1-00:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "722957",
+    "name": "fact-wavedec",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1-00:00:00"
+   },
+   {
+    "elapsed": "0:00",
     "jobid": "719401",
     "name": "q_2026-12-31b-episode-a-lorentz-pilot",
     "nodes": "1",
@@ -154,7 +178,7 @@
     "time_limit": "2:00:00"
    },
    {
-    "elapsed": "26:20",
+    "elapsed": "1:25:46",
     "jobid": "719399",
     "name": "q_2026-12-31b-episode-a-flat-pilot",
     "nodes": "1",
@@ -16202,5 +16226,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798723100.5742197
+ "updated": 1798726666.6232572
 }

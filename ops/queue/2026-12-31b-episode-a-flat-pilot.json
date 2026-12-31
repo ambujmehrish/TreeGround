@@ -1,0 +1,8 @@
+{
+ "id": "2026-12-31b-episode-a-flat-pilot",
+ "what": "D54 stage A pilot on real data, flat: 100 head-only steps then 100 full, eval at 0/100/200 on 100 val images (also builds the training target index); never a result",
+ "script": "q_gpu.sbatch",
+ "env": {"TG_PY": "scripts/ta_episode_train.py", "TG_ARGS": "--config configs/ta_episode_a_flat_pilot.yaml"},
+ "sbatch": {"time": "03:00:00"},
+ "collect": true
+}

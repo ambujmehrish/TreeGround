@@ -2,7 +2,7 @@
  "cluster": {
   "counts": {
    "PENDING": 3,
-   "RUNNING": 1
+   "RUNNING": 2
   },
   "ended_24h": [
    {
@@ -97,16 +97,6 @@
   "squeue": [
    {
     "elapsed": "0:00",
-    "jobid": "505087",
-    "name": "q_2026-12-28a-policy-ceiling",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "2:00:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "229199",
     "name": "fact-eval-base",
     "nodes": "1",
@@ -126,7 +116,17 @@
     "time_limit": "2:00:00"
    },
    {
-    "elapsed": "3:36:11",
+    "elapsed": "0:00",
+    "jobid": "505087",
+    "name": "q_2026-12-28a-policy-ceiling",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "2:00:00"
+   },
+   {
+    "elapsed": "4:34:27",
     "jobid": "229195",
     "name": "fact-wavedec",
     "nodes": "1",
@@ -134,6 +134,16 @@
     "start": "2026-12-31T07:32:45",
     "state": "RUNNING",
     "time_limit": "9:00:00"
+   },
+   {
+    "elapsed": "19:51",
+    "jobid": "714073",
+    "name": "q_2026-12-31a-episode-oracle",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn1173",
+    "start": "2026-12-31T11:47:21",
+    "state": "RUNNING",
+    "time_limit": "3:00:00"
    }
   ]
  },
@@ -158,7 +168,8 @@
   "2026-12-29e-answer-sampled-flat",
   "2026-12-29e-answer-sampled-lorentz",
   "2026-12-30a-episode-oracle",
-  "2026-12-30b-episode-oracle"
+  "2026-12-30b-episode-oracle",
+  "2026-12-31a-episode-oracle"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -16124,7 +16135,22 @@
    "submit_error": null,
    "submitted": 1798655891.5213914,
    "waiting_for": null
+  },
+  "2026-12-31a-episode-oracle": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "714073",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798714001.381264,
+   "waiting_for": null
   }
  },
- "updated": 1798711736.8865604
+ "updated": 1798715232.6130655
 }

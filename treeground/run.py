@@ -1177,6 +1177,24 @@ PROPOSED_DEVIATIONS = [
                   "below the best pair union on 4.3% of queries",
         "expected_impact": "new training code, pilot and runs; no existing run or result changes",
     },
+    {
+        "id": "D55",
+        "spec_section": "follow-up study (not part of the submitted paper): set construction from a candidate pool",
+        "change": "amends the training of D54; episode, actions, scores, geometries, pool and test rule are "
+                  "unchanged. Stage A (warm start): at each visited state the policy over the valid actions and "
+                  "stop is fitted by cross-entropy to the target exp(exact IoU gain / lambda), stop at gain 0, "
+                  "normalised; this replaces the squared-error fit of D54. Its one-step, small-lambda limit is the "
+                  "checkpoint's selection loss. States are visited by the best-scored action mixed half the time "
+                  "with the action of largest exact gain. Stage B (the method): REINFORCE on the final IoU of the "
+                  "whole episode with the greedy episode as baseline, sampling among the actions scored above "
+                  "stop, started from stage A. Comparison rows: the checkpoint, stage A, stage A + B, sampled RL "
+                  "without stage A, add-only, flat and Lorentz. Settings: lambda 0.02, cap 8, 8 sampled episodes "
+                  "per query, first 100 steps head-only.",
+        "reason": "user decisions 2027-01-01: the problem is stated for any candidate pool, with ADD as one host; "
+                  "RL on the episode return is the method and the exact gains give its start. The squared-error "
+                  "fit lost the first pick in the D54 runs (PACO val, development only).",
+        "expected_impact": "new loss and runs; no existing run or result changes; headline claims on test only",
+    },
 ]
 
 

@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 13,
+   "PENDING": 15,
    "RUNNING": 2
   },
   "ended_24h": [
@@ -28,6 +28,14 @@
     "jobid": "739128",
     "name": "rerank_list",
     "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:00:00",
+    "end": "2027-01-01T22:19:04",
+    "exit": "0:0",
+    "jobid": "739129",
+    "name": "rerank_list",
+    "state": "CANCELLED"
    },
    {
     "elapsed": "00:55:55",
@@ -93,13 +101,43 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "739129",
+    "jobid": "773016",
     "name": "rerank_list",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
-    "time_limit": "2:30:00"
+    "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "773050",
+    "name": "rerank_list",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "773019",
+    "name": "rerank_list",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "1:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "773056",
+    "name": "rerank_list",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "2:00:00"
    },
    {
     "elapsed": "0:00",
@@ -143,16 +181,6 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "739130",
-    "name": "rerank_list",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "3:00:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "725684",
     "name": "fact-wavedec",
     "nodes": "1",
@@ -177,7 +205,7 @@
     "name": "q_2027-01-02a-episode-a-lorentz-ce-pilot",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "2027-01-01T21:48:58",
+    "start": "2027-01-01T22:52:50",
     "state": "PENDING",
     "time_limit": "3:00:00"
    },
@@ -187,7 +215,7 @@
     "name": "q_2027-01-02a-episode-a-flat-ce-pilot",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "2027-01-01T21:48:58",
+    "start": "2027-01-01T22:52:50",
     "state": "PENDING",
     "time_limit": "3:00:00"
    },
@@ -197,12 +225,12 @@
     "name": "q_2026-12-28a-policy-ceiling",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2027-01-01T22:52:50",
     "state": "PENDING",
     "time_limit": "2:00:00"
    },
    {
-    "elapsed": "10:51:22",
+    "elapsed": "11:55:14",
     "jobid": "753081",
     "name": "q_2027-01-01a-episode-a-lorentz",
     "nodes": "1",
@@ -212,7 +240,7 @@
     "time_limit": "1-00:00:00"
    },
    {
-    "elapsed": "10:51:22",
+    "elapsed": "11:55:14",
     "jobid": "753077",
     "name": "q_2027-01-01a-episode-a-flat",
     "nodes": "1",
@@ -16340,5 +16368,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798836538.447387
+ "updated": 1798840370.502096
 }

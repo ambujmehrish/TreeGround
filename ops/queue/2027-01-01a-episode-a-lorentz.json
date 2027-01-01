@@ -1,0 +1,8 @@
+{
+ "id": "2027-01-01a-episode-a-lorentz",
+ "what": "D54 stage A full run, lorentz: 3000 steps (first 100 head-only), eval every 500 on 500 PACO val images; development only",
+ "script": "q_gpu.sbatch",
+ "env": {"TG_PY": "scripts/ta_episode_train.py", "TG_ARGS": "--config configs/ta_episode_a_lorentz.yaml"},
+ "sbatch": {"time": "24:00:00"},
+ "collect": true
+}

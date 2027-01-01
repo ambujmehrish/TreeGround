@@ -12,7 +12,7 @@ ta_episode:
   hidden: 1024
   max_radius: 6.0
   calibration_batches: 8    # micro-batches the initial scales, temperature and radius are fitted on
-  head_only_steps: 0        # steps with the LLM, its LoRA and the checkpoint's heads frozen
+  head_only_steps: 100        # steps with the LLM, its LoRA and the checkpoint's heads frozen
   episode_weight: 1.0
   steps: 3000
   warmup_steps: 100

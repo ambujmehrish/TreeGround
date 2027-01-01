@@ -1,18 +1,10 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 15,
-   "RUNNING": 2
+   "PENDING": 14,
+   "RUNNING": 3
   },
   "ended_24h": [
-   {
-    "elapsed": "01:18:54",
-    "end": "2027-01-01T00:42:22",
-    "exit": "0:0",
-    "jobid": "725705",
-    "name": "q_2026-12-31c-episode-a-flat-pilot",
-    "state": "COMPLETED"
-   },
    {
     "elapsed": "00:35:36",
     "end": "2027-01-01T02:42:29",
@@ -90,16 +82,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1-00:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "773016",
-    "name": "rerank_list",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "1:00:00"
    },
    {
     "elapsed": "0:00",
@@ -222,7 +204,7 @@
     "time_limit": "2:00:00"
    },
    {
-    "elapsed": "12:55:54",
+    "elapsed": "14:01:28",
     "jobid": "753081",
     "name": "q_2027-01-01a-episode-a-lorentz",
     "nodes": "1",
@@ -232,7 +214,7 @@
     "time_limit": "1-00:00:00"
    },
    {
-    "elapsed": "12:55:54",
+    "elapsed": "14:01:28",
     "jobid": "753077",
     "name": "q_2027-01-01a-episode-a-flat",
     "nodes": "1",
@@ -240,6 +222,16 @@
     "start": "2027-01-01T10:57:36",
     "state": "RUNNING",
     "time_limit": "1-00:00:00"
+   },
+   {
+    "elapsed": "2:08",
+    "jobid": "773016",
+    "name": "rerank_list",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn3065",
+    "start": "2027-01-02T00:56:56",
+    "state": "RUNNING",
+    "time_limit": "1:00:00"
    }
   ]
  },
@@ -16360,5 +16352,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798844010.7003198
+ "updated": 1798847944.337355
 }

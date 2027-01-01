@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 12
+   "PENDING": 11
   },
   "ended_24h": [
    {
@@ -91,9 +91,27 @@
     "jobid": "725705",
     "name": "q_2026-12-31c-episode-a-flat-pilot",
     "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:35:36",
+    "end": "2027-01-01T02:42:29",
+    "exit": "0:0",
+    "jobid": "739128",
+    "name": "rerank_list",
+    "state": "COMPLETED"
    }
   ],
   "squeue": [
+   {
+    "elapsed": "0:00",
+    "jobid": "505087",
+    "name": "q_2026-12-28a-policy-ceiling",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "2:00:00"
+   },
    {
     "elapsed": "0:00",
     "jobid": "722952",
@@ -116,13 +134,13 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "739128",
+    "jobid": "739129",
     "name": "rerank_list",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "2027-01-01T01:55:38",
+    "start": "N/A",
     "state": "PENDING",
-    "time_limit": "1:00:00"
+    "time_limit": "2:30:00"
    },
    {
     "elapsed": "0:00",
@@ -166,16 +184,6 @@
    },
    {
     "elapsed": "0:00",
-    "jobid": "739129",
-    "name": "rerank_list",
-    "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "2:30:00"
-   },
-   {
-    "elapsed": "0:00",
     "jobid": "739130",
     "name": "rerank_list",
     "nodes": "1",
@@ -203,16 +211,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1-00:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "505087",
-    "name": "q_2026-12-28a-policy-ceiling",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "2027-01-01T01:55:38",
-    "state": "PENDING",
-    "time_limit": "2:00:00"
    }
   ]
  },
@@ -16269,5 +16267,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798764939.082025
+ "updated": 1798768678.6422532
 }

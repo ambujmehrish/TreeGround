@@ -81,10 +81,20 @@ def test_rollout_losses_and_fixed_point(geometry):
     assert np.isclose(float(pol.points(probe, states)[2].norm(dim=-1).mean()), 1.0, atol=1e-4)
     oracle = E.rollout(pol, probe, states, c, 8, "mixed", 0.1, 1.0)
     assert oracle["actions"] == [(0, False), (1, True)] and np.isclose(oracle["iou"], 1.0)
-    loss, ep = E.stage_a_loss(pol, probe, states, c, 8, 0.1, 0.5)
+    loss, ep = E.stage_a_loss(pol, probe, states, c, 8, 0.1, 0.5, "squared")
     loss.backward()
     assert np.isfinite(float(loss)) and pol.want.net[0].weight.grad.abs().sum() > 0 and 0 <= ep["iou"] <= 1
     assert len(ep["actions"]) <= 8 and len({i for i, _ in ep["actions"]}) == len(ep["actions"])
+    pol.zero_grad()
+    loss, _ = E.stage_a_loss(pol, probe, states, c, 8, 0.02, 0.5, "ce")
+    loss.backward()
+    assert np.isfinite(float(loss)) and pol.want.net[0].weight.grad.abs().sum() > 0
+    gains, ok = torch.tensor([0.5, 0.0, -0.2, 0.3]).double(), torch.tensor([True, True, True, False])
+    at_target = E.ce_fit(gains / 0.02, gains, ok, 0.02)
+    assert at_target < E.ce_fit(gains / 0.02 + torch.tensor([0.0, 3.0, 0.0, 0.0]), gains, ok, 0.02)
+    assert float(E.ce_fit(torch.tensor([30.0, -30.0, -30.0, 99.0]).double(), gains, ok, 0.02)) < 1e-6
+    none = torch.tensor([-1.0, -1.0, -1.0, -1.0]).double()
+    assert float(E.ce_fit(torch.full((4,), -30.0).double(), none, ok, 0.02)) < 1e-6
     pol.zero_grad()
     loss, ep = E.stage_b_loss(pol, probe, states, c, 8, 4)
     loss.backward()
@@ -114,6 +124,9 @@ def test_training_script_settings_and_stats(monkeypatch):
         e, c = te.settings(cfg)
         names[name] = te.stage(cfg)
         assert c["variant"] == "pool_soft_fam" and c["steps"] == (200 if "pilot" in name else 3000)
+    ce = load_config(te.ROOT / "configs" / "ta_episode_a_lorentz_ce_pilot.yaml")
+    e, _ = te.settings(ce)
+    assert te.stage(ce) == "ta_episode_a_lorentz_ce_pilot" and e["lam"] == 0.02 and te.deviations(e) == ["D54", "D55"]
     assert names == {"a_flat": "ta_episode_a_flat", "a_lorentz": "ta_episode_a_lorentz",
                      "a_flat_pilot": "ta_episode_a_flat_pilot", "a_lorentz_pilot": "ta_episode_a_lorentz_pilot"}
     cfg = load_config(te.ROOT / "configs" / "ta_episode.yaml")

@@ -149,12 +149,27 @@ def logits(scores: torch.Tensor, ok: torch.Tensor) -> torch.Tensor:
     return torch.cat([scores.masked_fill(~ok, -math.inf), scores.new_zeros(1)])
 
 
+def squared_fit(scores: torch.Tensor, gains: torch.Tensor, ok: torch.Tensor, lam: float) -> torch.Tensor:
+    err = (scores - gains / lam)[ok]
+    return err.pow(2).mean() if len(err) else scores.new_zeros(())
+
+
+def ce_fit(scores: torch.Tensor, gains: torch.Tensor, ok: torch.Tensor, lam: float) -> torch.Tensor:
+    stop = scores.new_zeros(1)
+    target = torch.softmax(torch.cat([gains[ok] / lam, stop]), 0)
+    return -(target * torch.log_softmax(torch.cat([scores[ok], stop]), 0)).sum()
+
+
+FITS = {"squared": squared_fit, "ce": ce_fit}
+
+
 def rollout(policy: EpisodePolicy, probe: torch.Tensor, states: torch.Tensor, cell: dict, cap: int, mode: str,
-            lam: float | None = None, expert: float = 0.0) -> dict:
+            lam: float | None = None, expert: float = 0.0, fit_loss: str = "squared") -> dict:
     # one episode. mode "greedy" takes the best-scored action; "mixed" takes it too, except with probability
     # expert the action of largest exact gain (stop if none is positive); "sample" draws among the actions scored
-    # above stop, and stop. With lam, the stage A loss is accumulated: squared error between every valid action's
-    # score and its exact gain / lam at each visited state.
+    # above stop, and stop. With lam, the stage A loss is accumulated at each visited state: "squared", the error
+    # between every valid action's score and its exact gain / lam; "ce", the cross-entropy between the policy and
+    # the target proportional to exp(exact gain / lam), stop at gain 0.
     masks, size, gt = cell["masks"], cell["size"], cell["gt"]
     n = len(masks)
     u, w, v = policy.points(probe, states)
@@ -168,8 +183,7 @@ def rollout(policy: EpisodePolicy, probe: torch.Tensor, states: torch.Tensor, ce
         p_stop = float(torch.softmax(lg.detach(), 0)[-1])
         gains = torch.cat([vals["add"], vals["remove"]]).double()
         if lam is not None:
-            err = (scores - gains / lam)[ok]
-            fit.append(err.pow(2).mean() if len(err) else scores.new_zeros(()))
+            fit.append(FITS[fit_loss](scores, gains, ok, lam))
         best = float(gains[ok].max()) if bool(ok.any()) else 0.0
         if len(actions) == cap:
             trace.append({"p_stop": p_stop, "best_gain": best, "stop": True, "gain": 0.0})
@@ -197,9 +211,9 @@ def rollout(policy: EpisodePolicy, probe: torch.Tensor, states: torch.Tensor, ce
             "move": float((u - policy.points(probe, states)[0]).norm().detach())}
 
 
-def stage_a_loss(policy: EpisodePolicy, probe, states, cell: dict, cap: int, lam: float, expert: float
-                 ) -> tuple[torch.Tensor, dict]:
-    ep = rollout(policy, probe, states, cell, cap, "mixed", lam, expert)
+def stage_a_loss(policy: EpisodePolicy, probe, states, cell: dict, cap: int, lam: float, expert: float,
+                 fit_loss: str) -> tuple[torch.Tensor, dict]:
+    ep = rollout(policy, probe, states, cell, cap, "mixed", lam, expert, fit_loss)
     return ep["fit"], ep
 
 

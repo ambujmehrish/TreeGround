@@ -46,7 +46,8 @@ TRACE_STEPS = 3
 def stage(cfg: dict) -> str:
     e = cfg["ta_episode"]
     arm = "control" if e["stage"] == "control" else f"{e['stage'].lower()}_{e['geometry']}"
-    return f"ta_episode_{arm}{'' if e['remove'] or e['stage'] == 'control' else '_addonly'}{e.get('stage_suffix', '')}"
+    fit = "_ce" if e["stage"] != "control" and e["fit"] == "ce" else ""
+    return f"ta_episode_{arm}{fit}{'' if e['remove'] or e['stage'] == 'control' else '_addonly'}{e.get('stage_suffix', '')}"
 
 
 def settings(cfg: dict) -> tuple[dict, dict]:
@@ -55,12 +56,18 @@ def settings(cfg: dict) -> tuple[dict, dict]:
         raise ProtocolError(f"unknown ta_episode.stage {e['stage']!r}")
     if e["stage"] != "control" and e["geometry"] not in EP.GEOMETRIES:
         raise ProtocolError(f"unknown ta_episode.geometry {e['geometry']!r}")
+    if e["stage"] != "control" and e["fit"] not in EP.FITS:
+        raise ProtocolError(f"unknown ta_episode.fit {e['fit']!r}")
     if e["stage"] == "B" and not e.get("init_stage"):
         raise ProtocolError("stage B starts from a stage A run: set ta_episode.init_stage")
     c = {**TAT.stage_cfg(cfg, False), **{k: e[k] for k in OVERRIDES}}
     if not TAT.is_pool(c["variant"]):
         raise ProtocolError("the episode needs a pool_* checkpoint")
     return e, c
+
+
+def deviations(e: dict) -> list[str]:
+    return ["D54", "D55"] if e["stage"] != "control" and e["fit"] == "ce" else ["D54"]
 
 
 def target_index(cfg: dict, sources: list[str], mhash: str, rank: int, world: int) -> dict[str, list[dict]]:
@@ -147,7 +154,7 @@ def episode_loss(policy, readout, out, mb: dict, layer: int, device: str, e: dic
         cell = to_device(s["cells"], device)
         if e["stage"] == "A":
             loss, ep = EP.stage_a_loss(policy, probe, states, cell, int(e["cap"]), float(e["lam"]),
-                                           float(e["expert_mix"]))
+                                           float(e["expert_mix"]), e["fit"])
         else:
             loss, ep = EP.stage_b_loss(policy, probe, states, cell, int(e["cap"]), int(e["samples"]))
         losses.append(loss)
@@ -267,7 +274,7 @@ def main() -> None:
         ensure_deviation_log(cfg)
     if world > 1:
         dist.barrier()
-    require_approved(cfg, TAT.run_deviations(c) + ["D54"])
+    require_approved(cfg, TAT.run_deviations(c) + deviations(e))
     TA.check_version()
     mrun, manifest, mhash, wl = manifest_inputs(cfg, False)
     static = qwen_static(cfg)
@@ -421,14 +428,14 @@ def main() -> None:
             best = evaluate_and_save(step + 1, best)
     if rank == 0:
         write_json(run / "metrics.json", {
-            "label": "dev", "smoke": False, "deviation": "D54", "stage": e["stage"], "geometry": e.get("geometry"),
+            "label": "dev", "smoke": False, "deviation": deviations(e)[-1], "stage": e["stage"], "geometry": e.get("geometry"),
             "remove": bool(e["remove"]), "init_run": str(init_run), "init_step": meta["step"],
             "stage_a_run": stage_a_run, "layer": layer, "best_step": best[1], "best_val_mean_iou": best[0],
             "best_checkpoint": "best.pt", "calibration": calibration,
             "selection": "PACO val fixed subset, mean IoU of the greedy episode over object and part queries",
             "eval_images": c["eval_images"], "eval_curve": evals, "train_curve_tail": log[-20:],
             "training_counts": counts, "training_items": len(items), "world_size": world, "accumulation": accum,
-            "settings": dict(e), "deviations": TAT.run_deviations(c) + ["D54"]})
+            "settings": dict(e), "deviations": TAT.run_deviations(c) + deviations(e)})
         print(run)
     if world > 1:
         dist.barrier()

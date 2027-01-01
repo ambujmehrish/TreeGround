@@ -1,0 +1,8 @@
+{
+ "id": "2027-01-02a-episode-a-lorentz-ce-pilot",
+ "what": "D55 stage A pilot on real data, lorentz, cross-entropy fit lam 0.02: 100 head-only steps then 100 full, eval at 0/100/200 on 100 val images; never a result",
+ "script": "q_gpu.sbatch",
+ "env": {"TG_PY": "scripts/ta_episode_train.py", "TG_ARGS": "--config configs/ta_episode_a_lorentz_ce_pilot.yaml"},
+ "sbatch": {"time": "03:00:00"},
+ "collect": true
+}

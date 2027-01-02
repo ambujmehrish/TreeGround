@@ -1,7 +1,8 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 12
+   "PENDING": 12,
+   "RUNNING": 1
   },
   "ended_24h": [
    {
@@ -11,14 +12,6 @@
     "jobid": "739129",
     "name": "rerank_list",
     "state": "CANCELLED"
-   },
-   {
-    "elapsed": "00:55:55",
-    "end": "2027-01-01T10:49:12",
-    "exit": "0:0",
-    "jobid": "752124",
-    "name": "data_switch",
-    "state": "COMPLETED"
    },
    {
     "elapsed": "17:37:42",
@@ -213,6 +206,16 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:00:00"
+   },
+   {
+    "elapsed": "25:28",
+    "jobid": "792879",
+    "name": "q_2027-01-02b-episode-diag",
+    "nodes": "1",
+    "reason_or_nodelist": "lrdn2999",
+    "start": "2027-01-02T11:12:59",
+    "state": "RUNNING",
+    "time_limit": "6:00:00"
    }
   ]
  },
@@ -245,7 +248,8 @@
   "2027-01-01a-episode-a-flat",
   "2027-01-01a-episode-a-lorentz",
   "2027-01-02a-episode-a-flat-ce-pilot",
-  "2027-01-02a-episode-a-lorentz-ce-pilot"
+  "2027-01-02a-episode-a-lorentz-ce-pilot",
+  "2027-01-02b-episode-diag"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -16331,7 +16335,22 @@
    "submit_error": null,
    "submitted": 1798828263.9049437,
    "waiting_for": null
+  },
+  "2027-01-02b-episode-diag": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "792879",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "RUNNING"
+   ],
+   "submit_error": null,
+   "submitted": 1798884154.697189,
+   "waiting_for": null
   }
  },
- "updated": 1798882565.33537
+ "updated": 1798886307.8287745
 }

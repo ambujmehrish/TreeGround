@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 12,
-   "RUNNING": 2
+   "PENDING": 12
   },
   "ended_24h": [
    {
@@ -67,6 +66,22 @@
     "exit": "0:0",
     "jobid": "764706",
     "name": "audio_farms",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "01:22:24",
+    "end": "2027-01-02T10:06:37",
+    "exit": "0:0",
+    "jobid": "767829",
+    "name": "q_2027-01-02a-episode-a-flat-ce-pilot",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "01:25:11",
+    "end": "2027-01-02T10:09:24",
+    "exit": "0:0",
+    "jobid": "767831",
+    "name": "q_2027-01-02a-episode-a-lorentz-ce-pilot",
     "state": "COMPLETED"
    },
    {
@@ -198,26 +213,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:00:00"
-   },
-   {
-    "elapsed": "1:19:22",
-    "jobid": "767831",
-    "name": "q_2027-01-02a-episode-a-lorentz-ce-pilot",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn2954",
-    "start": "2027-01-02T08:44:13",
-    "state": "RUNNING",
-    "time_limit": "3:00:00"
-   },
-   {
-    "elapsed": "1:19:22",
-    "jobid": "767829",
-    "name": "q_2027-01-02a-episode-a-flat-ce-pilot",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn2954",
-    "start": "2027-01-02T08:44:13",
-    "state": "RUNNING",
-    "time_limit": "3:00:00"
    }
   ]
  },
@@ -16308,15 +16303,15 @@
    "waiting_for": null
   },
   "2027-01-02a-episode-a-flat-ce-pilot": {
-   "collected": null,
+   "collected": 1798880929.7660182,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798880929.7660167,
    "invalid": null,
    "jobid": "767829",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798828261.2654612,
@@ -16338,5 +16333,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798880616.1677814
+ "updated": 1798880981.807786
 }

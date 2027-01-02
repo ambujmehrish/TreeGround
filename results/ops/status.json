@@ -1,7 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 12
+   "PENDING": 16
   },
   "ended_24h": [
    {
@@ -206,6 +206,46 @@
    },
    {
     "elapsed": "0:00",
+    "jobid": "802689",
+    "name": "q_2027-01-02d-episode-diag-region",
+    "nodes": "1",
+    "reason_or_nodelist": "(Dependency)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "4:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "802681",
+    "name": "q_2027-01-02c-episode-selector-pilot",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "3:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "802676",
+    "name": "q_2027-01-02c-episode-a-lorentz-region-pilot",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "3:00:00"
+   },
+   {
+    "elapsed": "0:00",
+    "jobid": "802669",
+    "name": "q_2027-01-02c-episode-a-flat-region-pilot",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "N/A",
+    "state": "PENDING",
+    "time_limit": "3:00:00"
+   },
+   {
+    "elapsed": "0:00",
     "jobid": "505087",
     "name": "q_2026-12-28a-policy-ceiling",
     "nodes": "1",
@@ -246,7 +286,11 @@
   "2027-01-01a-episode-a-lorentz",
   "2027-01-02a-episode-a-flat-ce-pilot",
   "2027-01-02a-episode-a-lorentz-ce-pilot",
-  "2027-01-02b-episode-diag"
+  "2027-01-02b-episode-diag",
+  "2027-01-02c-episode-a-flat-region-pilot",
+  "2027-01-02c-episode-a-lorentz-region-pilot",
+  "2027-01-02c-episode-selector-pilot",
+  "2027-01-02d-episode-diag-region"
  ],
  "requests": {
   "2026-10-24-coco-edit-f-gedit": {
@@ -16347,7 +16391,67 @@
    "submit_error": null,
    "submitted": 1798884154.697189,
    "waiting_for": null
+  },
+  "2027-01-02c-episode-a-flat-region-pilot": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "802669",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798904877.4922037,
+   "waiting_for": null
+  },
+  "2027-01-02c-episode-a-lorentz-region-pilot": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "802676",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798904892.4046211,
+   "waiting_for": null
+  },
+  "2027-01-02c-episode-selector-pilot": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "802681",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798904906.5150955,
+   "waiting_for": null
+  },
+  "2027-01-02d-episode-diag-region": {
+   "collected": null,
+   "dependency_failed": null,
+   "finished": null,
+   "invalid": null,
+   "jobid": "802689",
+   "post_error": null,
+   "post_output_tail": null,
+   "states": [
+    "PENDING"
+   ],
+   "submit_error": null,
+   "submitted": 1798904920.1575713,
+   "waiting_for": null
   }
  },
- "updated": 1798901627.9691875
+ "updated": 1798905564.9244034
 }

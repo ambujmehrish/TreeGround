@@ -2,7 +2,7 @@
  "cluster": {
   "counts": {
    "PENDING": 14,
-   "RUNNING": 3
+   "RUNNING": 2
   },
   "ended_24h": [
    {
@@ -60,6 +60,14 @@
     "jobid": "764706",
     "name": "audio_farms",
     "state": "COMPLETED"
+   },
+   {
+    "elapsed": "00:52:56",
+    "end": "2027-01-02T01:49:52",
+    "exit": "0:0",
+    "jobid": "773016",
+    "name": "rerank_list",
+    "state": "COMPLETED"
    }
   ],
   "squeue": [
@@ -98,7 +106,7 @@
     "jobid": "773019",
     "name": "rerank_list",
     "nodes": "1",
-    "reason_or_nodelist": "(Dependency)",
+    "reason_or_nodelist": "(Priority)",
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "1:00:00"
@@ -179,7 +187,7 @@
     "name": "q_2027-01-02a-episode-a-lorentz-ce-pilot",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2027-01-02T02:01:24",
     "state": "PENDING",
     "time_limit": "3:00:00"
    },
@@ -189,7 +197,7 @@
     "name": "q_2027-01-02a-episode-a-flat-ce-pilot",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2027-01-02T02:01:24",
     "state": "PENDING",
     "time_limit": "3:00:00"
    },
@@ -204,7 +212,7 @@
     "time_limit": "2:00:00"
    },
    {
-    "elapsed": "14:01:28",
+    "elapsed": "15:03:48",
     "jobid": "753081",
     "name": "q_2027-01-01a-episode-a-lorentz",
     "nodes": "1",
@@ -214,7 +222,7 @@
     "time_limit": "1-00:00:00"
    },
    {
-    "elapsed": "14:01:28",
+    "elapsed": "15:03:48",
     "jobid": "753077",
     "name": "q_2027-01-01a-episode-a-flat",
     "nodes": "1",
@@ -222,16 +230,6 @@
     "start": "2027-01-01T10:57:36",
     "state": "RUNNING",
     "time_limit": "1-00:00:00"
-   },
-   {
-    "elapsed": "2:08",
-    "jobid": "773016",
-    "name": "rerank_list",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn3065",
-    "start": "2027-01-02T00:56:56",
-    "state": "RUNNING",
-    "time_limit": "1:00:00"
    }
   ]
  },
@@ -16352,5 +16350,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798847944.337355
+ "updated": 1798851685.235497
 }

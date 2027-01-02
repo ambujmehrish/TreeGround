@@ -2,7 +2,7 @@
  "cluster": {
   "counts": {
    "PENDING": 14,
-   "RUNNING": 2
+   "RUNNING": 1
   },
   "ended_24h": [
    {
@@ -19,6 +19,14 @@
     "exit": "0:0",
     "jobid": "752124",
     "name": "data_switch",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "17:37:42",
+    "end": "2027-01-02T04:35:18",
+    "exit": "0:0",
+    "jobid": "753077",
+    "name": "q_2027-01-01a-episode-a-flat",
     "state": "COMPLETED"
    },
    {
@@ -179,17 +187,7 @@
     "name": "q_2027-01-02a-episode-a-lorentz-ce-pilot",
     "nodes": "1",
     "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
-    "state": "PENDING",
-    "time_limit": "3:00:00"
-   },
-   {
-    "elapsed": "0:00",
-    "jobid": "767829",
-    "name": "q_2027-01-02a-episode-a-flat-ce-pilot",
-    "nodes": "1",
-    "reason_or_nodelist": "(Priority)",
-    "start": "N/A",
+    "start": "2027-01-02T05:12:43",
     "state": "PENDING",
     "time_limit": "3:00:00"
    },
@@ -204,21 +202,21 @@
     "time_limit": "2:00:00"
    },
    {
-    "elapsed": "17:32:17",
+    "elapsed": "0:00",
+    "jobid": "767829",
+    "name": "q_2027-01-02a-episode-a-flat-ce-pilot",
+    "nodes": "1",
+    "reason_or_nodelist": "(Priority)",
+    "start": "2027-01-02T05:12:43",
+    "state": "PENDING",
+    "time_limit": "3:00:00"
+   },
+   {
+    "elapsed": "18:15:07",
     "jobid": "753081",
     "name": "q_2027-01-01a-episode-a-lorentz",
     "nodes": "1",
     "reason_or_nodelist": "lrdn3275",
-    "start": "2027-01-01T10:57:36",
-    "state": "RUNNING",
-    "time_limit": "1-00:00:00"
-   },
-   {
-    "elapsed": "17:32:17",
-    "jobid": "753077",
-    "name": "q_2027-01-01a-episode-a-flat",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn0252",
     "start": "2027-01-01T10:57:36",
     "state": "RUNNING",
     "time_limit": "1-00:00:00"
@@ -16282,15 +16280,15 @@
    "waiting_for": null
   },
   "2027-01-01a-episode-a-flat": {
-   "collected": null,
+   "collected": 1798860923.7495298,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798860923.7495291,
    "invalid": null,
    "jobid": "753077",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798797250.3491132,
@@ -16342,5 +16340,5 @@
    "waiting_for": null
   }
  },
- "updated": 1798860593.4842658
+ "updated": 1798863163.4292305
 }

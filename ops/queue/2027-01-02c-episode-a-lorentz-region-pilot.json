@@ -1,0 +1,13 @@
+{
+ "id": "2027-01-02c-episode-a-lorentz-region-pilot",
+ "what": "D57 pilot on real data, lorentz, changed-pixel scoring, cross-entropy: 200 steps, eval at 0/100/200 on 100 val images; never a result",
+ "script": "q_gpu.sbatch",
+ "env": {
+  "TG_PY": "scripts/ta_episode_train.py",
+  "TG_ARGS": "--config configs/ta_episode_a_lorentz_ce_region_pilot.yaml"
+ },
+ "sbatch": {
+  "time": "03:00:00"
+ },
+ "collect": true
+}

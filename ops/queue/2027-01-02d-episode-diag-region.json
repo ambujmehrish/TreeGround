@@ -1,0 +1,17 @@
+{
+ "id": "2027-01-02d-episode-diag-region",
+ "what": "No-training diagnostic of the two D57 pilots: 500 PACO val images and 1500 training queries; development only",
+ "script": "q_gpu.sbatch",
+ "env": {
+  "TG_PY": "scripts/ta_episode_diag.py",
+  "TG_ARGS": "--config configs/ta_episode_diag_region.yaml"
+ },
+ "sbatch": {
+  "time": "04:00:00"
+ },
+ "collect": true,
+ "after": [
+  "2027-01-02c-episode-a-flat-region-pilot",
+  "2027-01-02c-episode-a-lorentz-region-pilot"
+ ]
+}

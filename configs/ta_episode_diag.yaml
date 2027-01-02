@@ -1,0 +1,7 @@
+include: ta_episode.yaml
+# Step-by-step diagnostic of the trained D54/D55 episode policies (scripts/ta_episode_diag.py). Development only.
+ta_episode_diag:
+  stages: [ta_episode_a_flat, ta_episode_a_lorentz, ta_episode_a_flat_ce_pilot, ta_episode_a_lorentz_ce_pilot]
+  train_queries: 1500       # single-target training queries those runs were trained on
+  good_gain: 0.01           # an action is good if its exact IoU gain is above this
+  stop_scores: [0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24]

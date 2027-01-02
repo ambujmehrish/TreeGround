@@ -1,0 +1,8 @@
+{
+ "id": "2027-01-02b-episode-diag",
+ "what": "Step-by-step diagnostic of the trained D54/D55 policies: exact gain of every edit, stop rule, edit ranking; 500 PACO val images and 1500 training queries; no training, development only",
+ "script": "q_gpu.sbatch",
+ "env": {"TG_PY": "scripts/ta_episode_diag.py", "TG_ARGS": "--config configs/ta_episode_diag.yaml"},
+ "sbatch": {"time": "06:00:00"},
+ "collect": true
+}

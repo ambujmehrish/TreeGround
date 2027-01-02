@@ -9,6 +9,7 @@ from treeground import masks as M
 
 GEOMETRIES = ("flat", "lorentz")
 EPS = 1e-6
+COVER = 0.5
 
 
 def cells(rles: list, gts: list) -> dict[str, torch.Tensor]:
@@ -65,6 +66,50 @@ def action_values(masks: torch.Tensor, size: torch.Tensor, gt: torch.Tensor, st:
     rem = iou(ci - masks @ (ans * wg), ca - overlap, g) - cur
     return {"iou": cur, "add": add, "remove": rem, "add_ok": ~st.used, "remove_ok": ~st.used & (overlap > EPS),
             "covered": overlap / (masks @ size).clamp(min=EPS), "inside": overlap / ca.clamp(min=EPS)}
+
+
+def pool_labels(rles: list, gts: list) -> torch.Tensor | None:
+    # D56, the candidate labels of Objev (arXiv 2612.04416, App. A): a mask is positive when its IoU with a target
+    # is at least 0.5; a target no single mask reaches is labelled with its greedy union if that union reaches 0.5.
+    # None when a target is covered neither way: the question is dropped from this loss.
+    labels = torch.zeros(len(rles), dtype=torch.bool)
+    if not gts:
+        return labels
+    ious = torch.from_numpy(np.asarray(M.iou(rles, gts))).reshape(len(rles), len(gts)) >= COVER
+    labels |= ious.any(1)
+    for j in torch.nonzero(~ious.any(0)).flatten().tolist():
+        cell = {k: v.float() for k, v in cells(rles, [gts[j]]).items()}
+        st = State(len(rles), cell["masks"].shape[1], "cpu")
+        vals = action_values(cell["masks"], cell["size"], cell["gt"], st)
+        while bool(vals["add_ok"].any()):
+            gain, i = vals["add"].masked_fill(~vals["add_ok"], -math.inf).max(0)
+            if float(gain) <= 0:
+                break
+            st.apply(cell["masks"], int(i), False)
+            vals = action_values(cell["masks"], cell["size"], cell["gt"], st)
+        if float(vals["iou"]) < COVER:
+            return None
+        labels |= st.used
+    return labels
+
+
+def union_ious(scores: torch.Tensor, cell: dict, thresholds: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    # IoU and size of the union of the candidates whose probability reaches each threshold
+    chosen = torch.sigmoid(scores.float())[None] >= thresholds[:, None]
+    answer = (chosen.float() @ cell["masks"] > 0).float()
+    wg = cell["size"] * cell["gt"]
+    return iou(answer @ wg, answer @ cell["size"], wg.sum()), chosen.sum(1)
+
+
+class PoolSelector(nn.Module):
+    # one independent yes / no per candidate, started from the checkpoint's selection head
+    def __init__(self, selector):
+        super().__init__()
+        self.head = copy.deepcopy(selector)
+
+    def forward(self, probe: torch.Tensor, states: torch.Tensor) -> torch.Tensor:
+        h = self.head
+        return h.scores(h.queries(probe), h.nodes(states))
 
 
 def clip_norm(x: torch.Tensor, r: float) -> torch.Tensor:

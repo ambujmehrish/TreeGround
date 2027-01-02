@@ -153,3 +153,51 @@ def test_training_script_settings_and_stats(monkeypatch):
     from types import SimpleNamespace
     items = [SimpleNamespace(key="k", absent=False, queries=[])]
     assert te.add_uncovered(items, index) == 1 and items[0].queries[0].qid == "a"
+
+
+def test_selector_labels_and_union():
+    enc = lambda ms: M.encode(np.stack(ms))  # noqa: E731
+    left, right, both = rect(0, 4, 0, 2), rect(0, 4, 2, 4), rect(0, 4, 0, 4)
+    pool = enc([rect(0, 4, 0, 1), rect(0, 4, 1, 2), rect(0, 4, 2, 3), rect(6, 8, 6, 8)])
+    assert E.pool_labels(pool, []).tolist() == [False] * 4
+    assert E.pool_labels(pool, enc([rect(6, 8, 6, 8)])).tolist() == [False, False, False, True]
+    assert E.pool_labels(pool, enc([left])).tolist() == [True, True, False, False]
+    assert E.pool_labels(pool, enc([both])).tolist() == [True, True, True, False]
+    assert E.pool_labels(pool, enc([rect(6, 8, 6, 8), rect(6, 8, 0, 2)])) is None
+    assert E.pool_labels(enc([left, right, both]), enc([both])).tolist() == [True, True, True]
+    c = cell([left, right, rect(6, 8, 6, 8)], [both])
+    ious, size = E.union_ious(torch.tensor([2.0, 0.0, -2.0]), c, torch.tensor([0.05, 0.5, 0.7, 0.95]))
+    assert size.tolist() == [3, 2, 1, 0] and np.allclose(ious, [16 / 20, 1.0, 0.5, 0.0])
+    empty = cell([left], [])
+    assert E.union_ious(torch.tensor([0.0]), empty, torch.tensor([0.4, 0.9]))[0].tolist() == [0.0, 1.0]
+
+
+def test_selector_stage(monkeypatch):
+    from treeground.tree_attn import ScaledSelector
+    for v in ("TG_CACHE", "TG_DATA", "TG_ROOT", "TG_RUNS", "TG_SLURM_ACCOUNT"):
+        monkeypatch.setenv(v, "/x")
+    te = load_script("ta_episode_train")
+    for name, steps in (("selector", 3000), ("selector_pilot", 200)):
+        cfg = load_config(te.ROOT / "configs" / f"ta_episode_{name}.yaml")
+        e, c = te.settings(cfg)
+        assert te.stage(cfg) == f"ta_episode_{name}" and c["steps"] == steps and te.deviations(e) == ["D54", "D56"]
+    torch.manual_seed(0)
+    head = ScaledSelector(16, 16, 4)
+    sel = E.PoolSelector(head)
+    probe, states = torch.randn(16), torch.randn(3, 16)
+    assert torch.allclose(sel(probe, states), head.scores(head.queries(probe), head.nodes(states)))
+    c = cell([rect(0, 4, 0, 4), rect(1, 3, 1, 3), rect(5, 7, 5, 7)], [rect(0, 4, 0, 4)])
+    labels = torch.tensor([True, False, False])
+    opt = torch.optim.Adam(sel.parameters(), 1e-2)
+    for _ in range(60):
+        opt.zero_grad()
+        loss, row = te.selector_loss(sel, probe, states, c, labels, 1)
+        loss.backward()
+        opt.step()
+    assert row["iou"] == 1.0 and row["length"] == 1 and set(row) <= set(te.STAT_KEYS)
+    assert not torch.allclose(sel.head.g.net[0].weight, head.g.net[0].weight)
+    k = len(te.THRESHOLDS)
+    rows = [{"iou": [0.0] * 10 + [0.8] * (k - 10), "length": list(range(k))}, {"iou": 0.0, "length": 0}]
+    res = te.at_best_threshold(rows)
+    assert res["threshold"] == 0.22 and rows[0] == {"iou": 0.8, "length": 10.0} and rows[1]["iou"] == 0.0
+    assert np.isclose(max(res["mean_iou_by_threshold"]), 0.4)

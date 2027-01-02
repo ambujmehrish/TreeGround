@@ -1195,6 +1195,22 @@ PROPOSED_DEVIATIONS = [
                   "fit lost the first pick in the D54 runs (PACO val, development only).",
         "expected_impact": "new loss and runs; no existing run or result changes; headline claims on test only",
     },
+    {
+        "id": "D56",
+        "spec_section": "follow-up study (not part of the submitted paper): per-candidate selector baseline",
+        "change": "the main baseline of the follow-up: an independent yes / no per pool candidate, answer = union of "
+                  "the candidates above one threshold, empty = no target. Same checkpoint, pool, training queries, "
+                  "other losses, step count and learning rates as the episode arms of D54 / D55; the head starts as "
+                  "a copy of the checkpoint's selection head. Labels and loss of Objev (arXiv 2612.04416): a "
+                  "candidate is positive at IoU >= 0.5 with a target, a target no single candidate reaches is "
+                  "labelled with its greedy union if that reaches 0.5, and a question with a target covered neither "
+                  "way is dropped from this loss; mean binary cross-entropy over the candidates. Differences from "
+                  "Objev: no annotated instances are put into the pool, the host is the checkpoint's 4B model, and "
+                  "candidates are read from its mask tokens. The threshold (grid 0.02 to 0.98) and checkpoint are "
+                  "chosen on the PACO val subset; step 0 of a run is the checkpoint with a tuned union threshold.",
+        "reason": "user decision 2027-01-02: a published one-pass selector is the baseline the policy must beat",
+        "expected_impact": "new baseline runs; no existing run or result changes; headline claims on test only",
+    },
 ]
 
 

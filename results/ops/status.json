@@ -1,8 +1,7 @@
 {
  "cluster": {
   "counts": {
-   "PENDING": 12,
-   "RUNNING": 1
+   "PENDING": 12
   },
   "ended_24h": [
    {
@@ -83,6 +82,14 @@
     "exit": "0:0",
     "jobid": "773016",
     "name": "rerank_list",
+    "state": "COMPLETED"
+   },
+   {
+    "elapsed": "02:49:10",
+    "end": "2027-01-02T14:02:09",
+    "exit": "0:0",
+    "jobid": "792879",
+    "name": "q_2027-01-02b-episode-diag",
     "state": "COMPLETED"
    }
   ],
@@ -206,16 +213,6 @@
     "start": "N/A",
     "state": "PENDING",
     "time_limit": "2:00:00"
-   },
-   {
-    "elapsed": "2:48:49",
-    "jobid": "792879",
-    "name": "q_2027-01-02b-episode-diag",
-    "nodes": "1",
-    "reason_or_nodelist": "lrdn2999",
-    "start": "2027-01-02T11:12:59",
-    "state": "RUNNING",
-    "time_limit": "6:00:00"
    }
   ]
  },
@@ -16337,20 +16334,20 @@
    "waiting_for": null
   },
   "2027-01-02b-episode-diag": {
-   "collected": null,
+   "collected": 1798895222.3620536,
    "dependency_failed": null,
-   "finished": null,
+   "finished": 1798895222.3620532,
    "invalid": null,
    "jobid": "792879",
    "post_error": null,
    "post_output_tail": null,
    "states": [
-    "RUNNING"
+    "COMPLETED"
    ],
    "submit_error": null,
    "submitted": 1798884154.697189,
    "waiting_for": null
   }
  },
- "updated": 1798894909.1876774
+ "updated": 1798897786.1081715
 }

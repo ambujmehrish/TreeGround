@@ -1211,6 +1211,26 @@ PROPOSED_DEVIATIONS = [
         "reason": "user decision 2027-01-02: a published one-pass selector is the baseline the policy must beat",
         "expected_impact": "new baseline runs; no existing run or result changes; headline claims on test only",
     },
+    {
+        "id": "D57",
+        "spec_section": "follow-up study (not part of the submitted paper): scoring of the edits",
+        "change": "amends the action scores of D54 / D55; episode, pool, stage A and B training, geometries and test "
+                  "rule are unchanged. An edit is scored by the pixels it changes: the node's point plus a learned "
+                  "linear map of (mean image-token state over the changed pixels minus that over the whole mask), "
+                  "compared by the arm's distance with a fixed query point. Add = that score minus a stop line plus "
+                  "a weight on the covered share; remove = a learned scale times (stop line minus the score of the "
+                  "cut pixels) plus a weight on the share of the answer cut plus a bias; stop = 0. The stop line is "
+                  "a small network of the query and the current answer's mean image-token state and area, 0 on an "
+                  "empty answer, so the first pick is scored as before. The moving query point and the second query "
+                  "point are dropped. An add that changes no pixel is not an action. Image-token states come from "
+                  "the same single LLM pass. Later-step weights start from a least-squares fit to exact gains on "
+                  "real training samples, like the temperature and radius.",
+        "reason": "user decision 2027-01-02: in the diagnostic (PACO val, development only) edits after the first "
+                  "pick gained about 0 on average and were ranked worse than by the checkpoint's own scores. An add "
+                  "raises IoU only if on-target / off-target among its new pixels exceeds the current IoU, a remove "
+                  "only if that ratio among its cut pixels is below it.",
+        "expected_impact": "new scoring and runs; no existing run or result changes; headline claims on test only",
+    },
 ]
 
 

@@ -4,19 +4,23 @@ import math
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from treeground import masks as M
 
 GEOMETRIES = ("flat", "lorentz")
 EPS = 1e-6
 COVER = 0.5
+MIN_REMOVE_SCALE = 0.05
 
 
-def cells(rles: list, gts: list) -> dict[str, torch.Tensor]:
+def cells(rles: list, gts: list, grid: tuple[int, int] | None = None) -> dict[str, torch.Tensor]:
     # the image cut by every pool mask and the target: pixels with the same memberships form one cell, so the IoU
     # of any combination of pool masks with the target is exact over cells. masks (n, A) bool, gt (A,) bool,
-    # size (A,) share of the image.
-    pool = np.stack([M.decode(r) for r in rles]).reshape(len(rles), -1).astype(bool)
+    # size (A,) share of the image. With grid, the share of every cell's pixels that falls on each image token.
+    pool = np.stack([M.decode(r) for r in rles])
+    h, w = pool.shape[1:]
+    pool = pool.reshape(len(rles), -1).astype(bool)
     gt = np.zeros(pool.shape[1], bool)
     for r in gts:
         gt |= M.decode(r).reshape(-1).astype(bool)
@@ -26,8 +30,22 @@ def cells(rles: list, gts: list) -> dict[str, torch.Tensor]:
     keep = sig > 0
     _, first, inv, count = np.unique(sig[keep], return_index=True, return_inverse=True, return_counts=True)
     rep = rows[:, keep][:, first]
-    return {"masks": torch.from_numpy(rep[:-1]), "gt": torch.from_numpy(rep[-1]),
-            "size": torch.from_numpy((count / pool.shape[1]).astype(np.float32))}
+    out = {"masks": torch.from_numpy(rep[:-1]), "gt": torch.from_numpy(rep[-1]),
+           "size": torch.from_numpy((count / pool.shape[1]).astype(np.float32))}
+    if grid is None:
+        return out
+    gh, gw = grid
+    token = ((np.arange(h) * gh // h)[:, None] * gw + np.arange(w) * gw // w).reshape(-1)
+    pair, pixels = np.unique(inv.reshape(-1) * (gh * gw) + token[keep], return_counts=True)
+    cell = pair // (gh * gw)
+    return {**out, "token_cell": torch.from_numpy(cell), "token": torch.from_numpy(pair % (gh * gw)),
+            "token_share": torch.from_numpy((pixels / count[cell]).astype(np.float32))}
+
+
+def cell_features(cell: dict, tokens: torch.Tensor) -> torch.Tensor:
+    # (A, d) mean token feature over the pixels of every cell
+    out = tokens.new_zeros(len(cell["size"]), tokens.shape[1])
+    return out.index_add(0, cell["token_cell"], tokens[cell["token"]] * cell["token_share"][:, None])
 
 
 class State:
@@ -164,6 +182,19 @@ class EpisodePolicy(nn.Module):
         self.log_temp = nn.Parameter(torch.zeros(()))
         self.state_weight = nn.Parameter(torch.zeros(2))
 
+    def begin(self, probe: torch.Tensor, states: torch.Tensor, cell: dict) -> dict:
+        u, w, v = self.points(probe, states)
+        return {"start": u, "u": u, "w": w, "v": v, "tau": self.radii(probe)}
+
+    def action_scores(self, ctx: dict, vals: dict, st: State) -> tuple[torch.Tensor, torch.Tensor]:
+        return self.scores(ctx["u"], ctx["w"], ctx["v"], ctx["tau"], vals)
+
+    def advance(self, ctx: dict, i: int, remove: bool) -> None:
+        ctx["u"], ctx["w"] = self.step(ctx["u"], ctx["w"], ctx["v"][i], remove)
+
+    def set_start(self, tau: float, temp: float) -> None:
+        self.radius.bias.copy_(torch.tensor([tau, tau - 3 * temp]))
+
     def points(self, probe: torch.Tensor, states: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         probe, states = probe.float(), states.float()
         q, v = self.log_scale[0].exp(), self.log_scale[1].exp()
@@ -190,6 +221,90 @@ class EpisodePolicy(nn.Module):
         return moved(self.geometry, u, du, self.max_radius), moved(self.geometry, w, dw, self.max_radius)
 
 
+def region_mean(masks: torch.Tensor, weight: torch.Tensor, feats: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    area = masks @ weight
+    return masks @ (weight[:, None] * feats) / area.clamp(min=EPS)[:, None], area
+
+
+class RegionPolicy(nn.Module):
+    # D57: an edit is scored by the pixels it changes. A node's point is shifted by the image feature of the changed
+    # region minus that of the whole mask, and compared with a fixed query point; adds score above and removes below
+    # a stop line read from the query and the current answer. On an empty answer the shift and the line are zero.
+    def __init__(self, selector, d_model: int, geometry: str, hidden: int, max_radius: float, remove: bool):
+        super().__init__()
+        if geometry not in GEOMETRIES:
+            raise ValueError(f"unknown geometry {geometry!r}")
+        self.geometry, self.max_radius, self.remove = geometry, float(max_radius), remove
+        self.node = copy.deepcopy(selector.g)
+        self.want = copy.deepcopy(selector.f)
+        dim = self.node.net[-1].out_features
+        self.radius = nn.Linear(d_model, 1)
+        self.shift = nn.Linear(d_model, dim, bias=False)
+        self.answer = nn.Linear(d_model, dim, bias=False)
+        self.line = nn.Sequential(nn.Linear(2 * dim + 1, hidden), nn.GELU(), nn.Linear(hidden, 1))
+        for p in (self.radius.weight, self.radius.bias, self.shift.weight, self.line[-1].weight, self.line[-1].bias):
+            nn.init.zeros_(p)
+        self.log_scale = nn.Parameter(torch.zeros(2))
+        self.log_temp = nn.Parameter(torch.zeros(()))
+        self.state_weight = nn.Parameter(torch.zeros(2))     # covered share (add), share of the answer cut (remove)
+        self.remove_bias = nn.Parameter(torch.zeros(()))
+        self.log_remove = nn.Parameter(torch.zeros(()))      # scale of the line minus belonging score of a remove
+
+    def points(self, probe: torch.Tensor, states: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        u = clip_norm((self.want(probe.float()) * self.log_scale[0].exp()).double(), self.max_radius)
+        v = (self.node(states.float()) * self.log_scale[1].exp()).double()
+        return u, u, clip_norm(v, self.max_radius)
+
+    def begin(self, probe: torch.Tensor, states: torch.Tensor, cell: dict) -> dict:
+        tokens = F.layer_norm(cell["image"].float(), cell["image"].shape[-1:])
+        shift = cell_features(cell, self.shift(tokens))
+        u = self.points(probe, states)[0]
+        return {"u": u, "start": u, "v": (self.node(states.float()) * self.log_scale[1].exp()).double(),
+                "tau": self.radius(probe.float())[0].double(), "masks": cell["masks"], "size": cell["size"],
+                "shift": shift, "whole": region_mean(cell["masks"], cell["size"], shift)[0],
+                "answer": cell_features(cell, self.answer(tokens))}
+
+    def belongs(self, ctx: dict, weight: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        # score of the pixels of every mask that weight keeps, and their area
+        mean, area = region_mean(ctx["masks"], weight, ctx["shift"])
+        delta = torch.where((area > EPS)[:, None], mean - ctx["whole"], torch.zeros_like(mean))
+        v = clip_norm(ctx["v"] + delta.double(), self.max_radius)
+        return (ctx["tau"] - distance(self.geometry, ctx["u"], v)) / self.log_temp.exp(), area
+
+    def stop_line(self, ctx: dict, answer: torch.Tensor) -> torch.Tensor:
+        weight = answer * ctx["size"]
+        area = weight.sum()
+        if float(area) <= EPS:
+            return ctx["tau"].new_zeros(())
+        mean = weight @ ctx["answer"] / area
+        return self.line(torch.cat([ctx["u"].float(), mean, area[None]]))[0].double()
+
+    def action_scores(self, ctx: dict, vals: dict, st: State) -> tuple[torch.Tensor, torch.Tensor]:
+        # an add that changes no pixel is not an action
+        line = self.stop_line(ctx, st.answer())
+        new, area = self.belongs(ctx, (1 - st.added) * (1 - st.removed) * ctx["size"])
+        add = new - line + self.state_weight[0] * vals["covered"]
+        cut, _ = self.belongs(ctx, st.answer() * ctx["size"])
+        rem = (self.log_remove.exp() * (line - cut) + self.state_weight[1] * vals["inside"] + self.remove_bias)
+        ok = torch.cat([vals["add_ok"] & (area > EPS),
+                        vals["remove_ok"] if self.remove else torch.zeros_like(vals["remove_ok"])])
+        return torch.cat([add, rem]), ok
+
+    def advance(self, ctx: dict, i: int, remove: bool) -> None:
+        pass
+
+    def set_start(self, tau: float, temp: float) -> None:
+        self.radius.bias.fill_(tau)
+
+
+POLICIES = {"point": EpisodePolicy, "region": RegionPolicy}
+
+
+def build_policy(e: dict, selector, d_model: int) -> nn.Module:
+    return POLICIES[e.get("scoring", "point")](selector, d_model, e["geometry"], int(e["hidden"]),
+                                               float(e["max_radius"]), bool(e["remove"]))
+
+
 def logits(scores: torch.Tensor, ok: torch.Tensor) -> torch.Tensor:
     return torch.cat([scores.masked_fill(~ok, -math.inf), scores.new_zeros(1)])
 
@@ -208,7 +323,7 @@ def ce_fit(scores: torch.Tensor, gains: torch.Tensor, ok: torch.Tensor, lam: flo
 FITS = {"squared": squared_fit, "ce": ce_fit}
 
 
-def rollout(policy: EpisodePolicy, probe: torch.Tensor, states: torch.Tensor, cell: dict, cap: int, mode: str,
+def rollout(policy: nn.Module, probe: torch.Tensor, states: torch.Tensor, cell: dict, cap: int, mode: str,
             lam: float | None = None, expert: float = 0.0, fit_loss: str = "squared") -> dict:
     # one episode. mode "greedy" takes the best-scored action; "mixed" takes it too, except with probability
     # expert the action of largest exact gain (stop if none is positive); "sample" draws among the actions scored
@@ -217,13 +332,12 @@ def rollout(policy: EpisodePolicy, probe: torch.Tensor, states: torch.Tensor, ce
     # the target proportional to exp(exact gain / lam), stop at gain 0.
     masks, size, gt = cell["masks"], cell["size"], cell["gt"]
     n = len(masks)
-    u, w, v = policy.points(probe, states)
-    tau = policy.radii(probe)
+    ctx = policy.begin(probe, states, cell)
     st = State(n, masks.shape[1], masks.device)
     logp, fit, actions, trace = [], [], [], []
     for _ in range(cap + 1):
         vals = action_values(masks, size, gt, st)
-        scores, ok = policy.scores(u, w, v, tau, vals)
+        scores, ok = policy.action_scores(ctx, vals, st)
         lg = logits(scores, ok)
         p_stop = float(torch.softmax(lg.detach(), 0)[-1])
         gains = torch.cat([vals["add"], vals["remove"]]).double()
@@ -248,21 +362,21 @@ def rollout(policy: EpisodePolicy, probe: torch.Tensor, states: torch.Tensor, ce
         i, remove = a % n, a >= n
         actions.append((i, remove))
         st.apply(masks, i, remove)
-        u, w = policy.step(u, w, v[i], remove)
+        policy.advance(ctx, i, remove)
     final = float(action_values(masks, size, gt, st)["iou"])
     return {"iou": final, "actions": actions, "trace": trace,
             "logp": torch.stack(logp).sum() if logp else scores.new_zeros(()),
             "fit": torch.stack(fit).mean() if fit else None,
-            "move": float((u - policy.points(probe, states)[0]).norm().detach())}
+            "move": float((ctx["u"] - ctx["start"]).norm().detach())}
 
 
-def stage_a_loss(policy: EpisodePolicy, probe, states, cell: dict, cap: int, lam: float, expert: float,
+def stage_a_loss(policy: nn.Module, probe, states, cell: dict, cap: int, lam: float, expert: float,
                  fit_loss: str) -> tuple[torch.Tensor, dict]:
     ep = rollout(policy, probe, states, cell, cap, "mixed", lam, expert, fit_loss)
     return ep["fit"], ep
 
 
-def stage_b_loss(policy: EpisodePolicy, probe, states, cell: dict, cap: int, k: int) -> tuple[torch.Tensor, dict]:
+def stage_b_loss(policy: nn.Module, probe, states, cell: dict, cap: int, k: int) -> tuple[torch.Tensor, dict]:
     # REINFORCE on the final IoU of the episode, against the greedy episode as baseline
     with torch.no_grad():
         base = rollout(policy, probe, states, cell, cap, "greedy")
@@ -271,7 +385,38 @@ def stage_b_loss(policy: EpisodePolicy, probe, states, cell: dict, cap: int, k: 
     return loss, {**eps[0], "greedy_iou": base["iou"], "sampled_iou": float(np.mean([e["iou"] for e in eps]))}
 
 
-def calibrate(policy: EpisodePolicy, batches: list[tuple], lam: float) -> dict:
+@torch.no_grad()
+def calibrate_second_step(policy: RegionPolicy, batches: list[tuple], lam: float) -> dict:
+    # initial weights of the later-step terms, from the exact gains after the best first add of the same samples
+    adds, removes = [], []
+    for p, s, c in batches:
+        st = State(len(s), c["masks"].shape[1], s.device)
+        first = action_values(c["masks"], c["size"], c["gt"], st)["add"]
+        if float(first.max()) <= 0:
+            continue
+        st.apply(c["masks"], int(first.argmax()), False)
+        vals = action_values(c["masks"], c["size"], c["gt"], st)
+        ctx = policy.begin(p, s, c)
+        new, area = policy.belongs(ctx, (1 - st.added) * c["size"])
+        cut, _ = policy.belongs(ctx, st.answer() * c["size"])
+        a, r = vals["add_ok"] & (area > EPS), vals["remove_ok"]
+        adds.append(torch.stack([vals["covered"].double(), vals["add"].double() / lam - new], 1)[a])
+        removes.append(torch.stack([-cut, vals["inside"].double(), torch.ones_like(cut),
+                                    vals["remove"].double() / lam], 1)[r])
+    if not adds or not len(torch.cat(adds)) or not len(torch.cat(removes)):
+        return {"second_step_samples": 0}
+    a, r = torch.cat(adds).cpu(), torch.cat(removes).cpu()
+    covered = float((a[:, 0] * a[:, 1]).sum() / a[:, 0].pow(2).sum().clamp(min=EPS))
+    scale = max(float(torch.linalg.lstsq(r[:, :3], r[:, 3:], driver="gelsd").solution[0]), MIN_REMOVE_SCALE)
+    inside, bias = torch.linalg.lstsq(r[:, 1:3], r[:, 3:] - scale * r[:, :1], driver="gelsd").solution[:, 0].tolist()
+    policy.state_weight.copy_(torch.tensor([covered, inside]))
+    policy.log_remove.fill_(math.log(scale))
+    policy.remove_bias.fill_(bias)
+    return {"second_step_samples": len(adds), "covered_weight": covered, "remove_scale": scale,
+            "inside_weight": inside, "remove_bias": bias}
+
+
+def calibrate(policy: nn.Module, batches: list[tuple], lam: float) -> dict:
     # initial scales, temperature and add radius from real training samples: points rescaled to mean length 1,
     # then the least-squares line of exact first-step gain / lam on the query-node distance
     with torch.no_grad():
@@ -290,7 +435,8 @@ def calibrate(policy: EpisodePolicy, batches: list[tuple], lam: float) -> dict:
         temp = float(-1 / slope) if fitted else float(d.std() * lam)
         tau = float(d.mean() + y.mean() * temp)
         policy.log_temp.fill_(math.log(temp))
-        policy.radius.bias.copy_(torch.tensor([tau, tau - 3 * temp]))
+        policy.set_start(tau, temp)
         corr = float(torch.corrcoef(torch.stack([d, y]))[0, 1])
-    return {"fitted": fitted, "temperature": temp, "add_radius": tau, "distance_gain_correlation": corr,
+    second = calibrate_second_step(policy, batches, lam) if isinstance(policy, RegionPolicy) else {}
+    return {**second, "fitted": fitted, "temperature": temp, "add_radius": tau, "distance_gain_correlation": corr,
             "samples": len(batches), "scales": policy.log_scale.exp().tolist()}

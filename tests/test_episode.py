@@ -201,3 +201,105 @@ def test_selector_stage(monkeypatch):
     res = te.at_best_threshold(rows)
     assert res["threshold"] == 0.22 and rows[0] == {"iou": 0.8, "length": 10.0} and rows[1]["iou"] == 0.0
     assert np.isclose(max(res["mean_iou_by_threshold"]), 0.4)
+
+
+def test_iou_rule_for_changed_pixels():
+    rng = np.random.default_rng(3)
+    for _ in range(50):
+        ans, m, gt = (rng.random((8, 8)) < p for p in (0.4, 0.3, 0.4))
+        j = pixel_iou(ans, gt)
+        new, cut = m & ~ans, m & ans
+        if new.any():
+            hit, miss = (new & gt).sum(), (new & ~gt).sum()
+            assert (pixel_iou(ans | m, gt) > j + 1e-12) == (hit > j * miss + 1e-9)
+        if cut.any():
+            hit, miss = (cut & gt).sum(), (cut & ~gt).sum()
+            assert (pixel_iou(ans & ~m, gt) > j + 1e-12) == (hit < j * miss - 1e-9)
+
+
+def region_cell(pool, gts, tokens, grid=(4, 4)):
+    c = E.cells(M.encode(np.stack(pool)), M.encode(np.stack(gts)) if gts else [], grid)
+    return {**{k: v if v.dtype == torch.int64 else v.float() for k, v in c.items()}, "image": tokens}
+
+
+def test_cell_features_are_region_means():
+    rng = np.random.default_rng(0)
+    pool = [(rng.random((10, 14)) < 0.4).astype(np.uint8) for _ in range(5)]
+    tokens = torch.randn(12, 3)
+    c = region_cell(pool, [pool[0]], tokens, (3, 4))
+    f = E.cell_features(c, tokens)
+    grid = ((np.arange(10) * 3 // 10)[:, None] * 4 + np.arange(14) * 4 // 14)
+    mean, area = E.region_mean(c["masks"], c["size"], f)
+    for m, got, a in zip(pool, mean, area):
+        assert np.allclose(tokens.numpy()[grid][m.astype(bool)].mean(0), got, atol=1e-5)
+        assert np.isclose(float(a), m.mean(), atol=1e-6)
+
+
+@pytest.mark.parametrize("geometry", E.GEOMETRIES)
+def test_region_policy(geometry):
+    torch.manual_seed(0)
+    pool = [rect(0, 4, 0, 4), rect(1, 3, 1, 3), rect(5, 7, 5, 7), rect(0, 4, 0, 4)]
+    c = region_cell(pool, [rect(0, 4, 0, 4) - rect(1, 3, 1, 3)], torch.randn(16, 16))
+    sel = Selector(16, 16)
+    pol = E.RegionPolicy(sel, 16, geometry, 32, 6.0, True)
+    probe, states = torch.randn(16), torch.randn(4, 16)
+    cal = E.calibrate(pol, [(probe, states, c)], 0.02)
+    assert cal["second_step_samples"] == 1 and cal["remove_scale"] >= E.MIN_REMOVE_SCALE
+    torch.nn.init.normal_(pol.shift.weight, std=0.1)
+    torch.nn.init.normal_(pol.line[-1].weight, std=0.1)
+
+    def scores(st):
+        vals = E.action_values(c["masks"], c["size"], c["gt"], st)
+        return pol.action_scores(pol.begin(probe, states, c), vals, st)
+    st = E.State(4, c["masks"].shape[1], "cpu")
+    s0, ok0 = scores(st)
+    u, _, v = pol.points(probe, states)
+    first = (pol.radius(probe)[0].double() - E.distance(geometry, u, v)) / pol.log_temp.exp()
+    assert torch.allclose(s0[:4], first, atol=1e-4) and ok0.tolist() == [True] * 4 + [False] * 4
+    st.apply(c["masks"], 0, False)
+    s1, ok1 = scores(st)
+    line = pol.stop_line(pol.begin(probe, states, c), st.answer())
+    assert float(line.detach()) != 0 and np.isclose(float(s1[2] + line), float(s0[2]), atol=1e-4)
+    assert ok1.tolist() == [False, False, True, False, False, True, False, True]
+    flipped = {**c, "gt": 1 - c["gt"]}
+    assert E.rollout(pol, probe, states, c, 8, "greedy")["actions"] \
+        == E.rollout(pol, probe, states, flipped, 8, "greedy")["actions"]
+    loss, _ = E.stage_a_loss(pol, probe, states, c, 8, 0.02, 1.0, "ce")
+    loss.backward()
+    for p in (pol.want.net[0].weight, pol.node.net[0].weight, pol.shift.weight, pol.line[0].weight, pol.answer.weight):
+        assert p.grad.abs().sum() > 0
+    opt = torch.optim.Adam(pol.parameters(), 3e-3)
+    for _ in range(300):
+        opt.zero_grad()
+        loss, _ = E.stage_a_loss(pol, probe, states, c, 8, 0.02, 0.5, "ce")
+        loss.backward()
+        opt.step()
+    assert np.isclose(E.rollout(pol, probe, states, c, 8, "greedy")["iou"], 1.0)
+    loss, _ = E.stage_b_loss(pol, probe, states, c, 8, 4)
+    assert np.isfinite(float(loss.detach()))
+
+
+def test_region_stage(monkeypatch):
+    from types import SimpleNamespace
+    for v in ("TG_CACHE", "TG_DATA", "TG_ROOT", "TG_RUNS", "TG_SLURM_ACCOUNT"):
+        monkeypatch.setenv(v, "/x")
+    te = load_script("ta_episode_train")
+    for g in E.GEOMETRIES:
+        cfg = load_config(te.ROOT / "configs" / f"ta_episode_a_{g}_ce_region_pilot.yaml")
+        e, _ = te.settings(cfg)
+        assert te.stage(cfg) == f"ta_episode_a_{g}_ce_region_pilot" and te.deviations(e) == ["D54", "D55", "D57"]
+        assert isinstance(E.build_policy(e, Selector(16, 16), 16), E.RegionPolicy)
+    d = load_config(te.ROOT / "configs" / "ta_episode_diag_region.yaml")
+    assert te.is_region(d["ta_episode"]) and d["ta_episode_diag"]["good_gain"] == 0.01
+    cfg["ta_episode"]["scoring"] = "mock"
+    with pytest.raises(ProtocolError):
+        te.settings(cfg)
+    src = SimpleNamespace(merge=2, processor=SimpleNamespace(image_token_id=9))
+    seq = SimpleNamespace(image_grid_thw=torch.tensor([[1, 4, 8]]), input_ids=torch.tensor([1, 2] + [9] * 8 + [3]))
+    c = te.episode_cells(M.encode(np.stack([rect(0, 4, 0, 4)])), [], src, seq, True)
+    hidden = torch.arange(22.0).reshape(2, 11, 1)
+    got = te.to_device(c, "cpu", SimpleNamespace(hidden={3: hidden}), 1, 3)["image"]
+    assert got[:, 0].tolist() == [float(11 + 2 + i) for i in range(8)]
+    seq.input_ids = seq.input_ids[1:3]
+    with pytest.raises(ProtocolError):
+        te.episode_cells(M.encode(np.stack([rect(0, 4, 0, 4)])), [], src, seq, True)

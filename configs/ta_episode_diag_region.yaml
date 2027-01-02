@@ -1,0 +1,7 @@
+include: ta_episode_diag.yaml
+# The same diagnostic on the D57 pilots. Development only.
+ta_episode:
+  scoring: region
+ta_episode_diag:
+  suffix: _region
+  stages: [ta_episode_a_flat_ce_region_pilot, ta_episode_a_lorentz_ce_region_pilot]

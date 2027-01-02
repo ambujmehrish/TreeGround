@@ -1,0 +1,10 @@
+include: ta_episode_a_flat_ce_region.yaml
+# Pilot of D57 on the real pool caches; own stage, never a result.
+ta_episode:
+  stage_suffix: _pilot
+  steps: 200
+  warmup_steps: 10
+  head_only_steps: 100
+  eval_every: 100
+  eval_images: 100
+  log_every: 5

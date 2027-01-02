@@ -41,17 +41,16 @@ def auc(score: np.ndarray, good: np.ndarray) -> float | None:
 
 
 @torch.no_grad()
-def greedy_steps(policy: EP.EpisodePolicy, probe, states, cell: dict, cap: int, add_logits, good_gain: float) -> dict:
+def greedy_steps(policy, probe, states, cell: dict, cap: int, add_logits, good_gain: float) -> dict:
     masks, size, gt = cell["masks"], cell["size"], cell["gt"]
     n = len(masks)
-    u, w, v = policy.points(probe, states)
-    tau = policy.radii(probe)
+    ctx = policy.begin(probe, states, cell)
     st = EP.State(n, masks.shape[1], masks.device)
     ious, steps = [], []
     for t in range(cap + 1):
         vals = EP.action_values(masks, size, gt, st)
         ious.append(float(vals["iou"]))
-        scores, ok = policy.scores(u, w, v, tau, vals)
+        scores, ok = policy.action_scores(ctx, vals, st)
         gains = torch.cat([vals["add"], vals["remove"]]).double()
         if t == 0:
             base = float(gains[int(add_logits.argmax())])
@@ -67,7 +66,7 @@ def greedy_steps(policy: EP.EpisodePolicy, probe, states, cell: dict, cap: int, 
                       "auc_add_checkpoint": auc(add_logits.cpu().numpy()[adds], g[:n][adds] > good_gain)})
         i, remove = a % n, a >= n
         st.apply(masks, i, remove)
-        u, w = policy.step(u, w, v[i], remove)
+        policy.advance(ctx, i, remove)
     return {"ious": ious, "steps": steps, "checkpoint_pick": base, "best_node": best_node}
 
 
@@ -133,8 +132,9 @@ def load_stage(cfg: dict, name: str, model, extra, readout, meta: dict, device: 
         raise ProtocolError(f"{runs[-1]} holds no episode policy at the checkpoint's layer")
     e = state["meta"]["episode"]
     LR.load_trainable(model, extra["sel_emb"], readout, state)
-    policy = EP.EpisodePolicy(readout.head(int(meta["layer"])), meta["d_model"], e["geometry"], int(e["hidden"]),
-                              float(e["max_radius"]), bool(e["remove"])).to(device)
+    if TE.is_region(e) != TE.is_region(cfg["ta_episode"]):
+        raise ProtocolError(f"{name} was trained with another scoring than this diagnostic's config")
+    policy = EP.build_policy(e, readout.head(int(meta["layer"])), meta["d_model"]).to(device)
     policy.load_state_dict(state["policy"])
     return policy.eval(), e, str(runs[-1]), int(state["meta"]["step"])
 
@@ -152,7 +152,8 @@ def val_rows(policy, e, model, readout, src, metas, gts, layer, device, batch_si
                 out = TAT.run_forward(model, readout, batch, [nb] * len(seqs))
             for b, q in enumerate(chunk):
                 probe, states, lg = TAA.policy_inputs(readout, out, seqs[b], b, nb, layer, device)
-                cell = TE.to_device(EP.cells(m.rles, [gts[q.qid]]), device)
+                cell = TE.episode_cells(m.rles, [gts[q.qid]], src, seqs[b], TE.is_region(e))
+                cell = TE.to_device(cell, device, out, b, layer)
                 rows.append({"qid": q.qid, "kind": q.kind, "image": m.key,
                              **greedy_steps(policy, probe, states, cell, int(e["cap"]), lg, good)})
     return rows
@@ -176,8 +177,8 @@ def train_rows(policy, e, model, readout, loader, items, layer, device, limit, g
             q = m.queries[s["query"]]
             probe, states, lg = TAA.policy_inputs(readout, out, mb["seqs"][b], b, s["nodes"], layer, device)
             rows.append({"qid": q.qid, "kind": q.kind, "image": m.key,
-                         **greedy_steps(policy, probe, states, TE.to_device(s["cells"], device), int(e["cap"]), lg,
-                                        good)})
+                         **greedy_steps(policy, probe, states, TE.to_device(s["cells"], device, out, b, layer),
+                                        int(e["cap"]), lg, good)})
         if len(rows) >= limit:
             break
     return rows
@@ -190,10 +191,11 @@ def main() -> None:
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     cfg = load_config(args.config)
     d = cfg["ta_episode_diag"]
-    _, c = TE.settings(cfg)
+    episode, c = TE.settings(cfg)
+    extra_deviations = ["D57"] if TE.is_region(episode) else []
     device = TAT.setup_device(cfg)
     ensure_deviation_log(cfg)
-    require_approved(cfg, TAT.run_deviations(c) + ["D54", "D55"])
+    require_approved(cfg, TAT.run_deviations(c) + ["D54", "D55"] + extra_deviations)
     TA.check_version()
     _, manifest, mhash, wl = manifest_inputs(cfg, False)
     static = qwen_static(cfg)
@@ -218,9 +220,11 @@ def main() -> None:
     del text
     gts = TAA.val_targets(cfg, queries, vmetas)
     src = TAT.Source(cfg, False, manifest, mhash, processor, extra["sel_id"], text_labels, c["variant"], c["seed"])
-    batches = TE.EpisodeBatches(S2T.plan(items, c, text_labels, 1, 0), items, src, targets)
+    batches = TE.EpisodeBatches(S2T.plan(items, c, text_labels, 1, 0), items, src, targets,
+                                image=TE.is_region(episode))
 
-    run = start_run("ta_episode_diag", cfg, False, {"init_run": str(init_run), "stages": d["stages"]})
+    run = start_run("ta_episode_diag" + d.get("suffix", ""), cfg, False,
+                    {"init_run": str(init_run), "stages": d["stages"]})
     good, thresholds = float(d["good_gain"]), [float(t) for t in d["stop_scores"]]
     result = {}
     for name in d["stages"]:
@@ -247,7 +251,8 @@ def main() -> None:
                   f"stop score cross-fitted {s['stop_score_cross_fitted']:.4f} adds {s['later_adds']} removes "
                   f"{s['later_removes']} auc {s['auc_later_steps']} {time.time() - t0:.0f}s", flush=True)
     write_json(run / "metrics.json", {
-        "label": "dev", "smoke": False, "deviation": "D55", "eval_images": c["eval_images"], "good_gain": good,
+        "label": "dev", "smoke": False, "deviation": (["D55"] + extra_deviations)[-1],
+        "eval_images": c["eval_images"], "good_gain": good,
         "note": "stop_at_best_point uses the target and is an upper bound for a better stop rule; the train split "
                 "holds queries the runs were trained on", "stages": result})
     print(run)

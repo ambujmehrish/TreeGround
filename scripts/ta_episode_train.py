@@ -24,6 +24,7 @@ import ta_train as TAT  # noqa: E402
 import v2_train_eval as V2  # noqa: E402
 from treeground import episode as EP  # noqa: E402
 from treeground import lora as LR  # noqa: E402
+from treeground import mllm  # noqa: E402
 from treeground import s2 as S2  # noqa: E402
 from treeground import tree_attn as TA  # noqa: E402
 from treeground.identity import manifest_inputs, open_proposals, open_queries, qwen_static  # noqa: E402
@@ -49,12 +50,16 @@ TRACE_STEPS = 3
 THRESHOLDS = torch.arange(1, 50) * 0.02
 
 
+def is_region(e: dict) -> bool:
+    return e["stage"] in EPISODE_STAGES and e.get("scoring", "point") == "region"
+
+
 def stage(cfg: dict) -> str:
     e = cfg["ta_episode"]
     suffix = e.get("stage_suffix", "")
     if e["stage"] not in EPISODE_STAGES:
         return f"ta_episode_{e['stage']}{suffix}"
-    fit = "_ce" if e["fit"] == "ce" else ""
+    fit = ("_ce" if e["fit"] == "ce" else "") + ("_region" if is_region(e) else "")
     return f"ta_episode_{e['stage'].lower()}_{e['geometry']}{fit}{'' if e['remove'] else '_addonly'}{suffix}"
 
 
@@ -66,6 +71,8 @@ def settings(cfg: dict) -> tuple[dict, dict]:
         raise ProtocolError(f"unknown ta_episode.geometry {e['geometry']!r}")
     if e["stage"] in EPISODE_STAGES and e["fit"] not in EP.FITS:
         raise ProtocolError(f"unknown ta_episode.fit {e['fit']!r}")
+    if e["stage"] in EPISODE_STAGES and e.get("scoring", "point") not in EP.POLICIES:
+        raise ProtocolError(f"unknown ta_episode.scoring {e['scoring']!r}")
     if e["stage"] == "B" and not e.get("init_stage"):
         raise ProtocolError("stage B starts from a stage A run: set ta_episode.init_stage")
     c = {**TAT.stage_cfg(cfg, False), **{k: e[k] for k in OVERRIDES}}
@@ -77,7 +84,8 @@ def settings(cfg: dict) -> tuple[dict, dict]:
 def deviations(e: dict) -> list[str]:
     if e["stage"] == "selector":
         return ["D54", "D56"]
-    return ["D54", "D55"] if e["stage"] in EPISODE_STAGES and e["fit"] == "ce" else ["D54"]
+    return (["D54"] + (["D55"] if e["stage"] in EPISODE_STAGES and e["fit"] == "ce" else [])
+            + (["D57"] if is_region(e) else []))
 
 
 def target_index(cfg: dict, sources: list[str], mhash: str, rank: int, world: int) -> dict[str, list[dict]]:
@@ -116,14 +124,26 @@ def add_uncovered(items: list, index: dict[str, list[dict]]) -> int:
     return added
 
 
+def episode_cells(rles: list, gts: list, src: TAT.Source, seq: S2.Seq, image: bool) -> dict:
+    # with image, also the map from cells to the image tokens of seq and the positions of those tokens
+    if not image:
+        return EP.cells(rles, gts)
+    grid = mllm.merged_grid(seq.image_grid_thw, src.merge)
+    pos = mllm.image_token_positions(seq.input_ids, src.processor.image_token_id)
+    if len(pos) != grid[0] * grid[1]:
+        raise ProtocolError(f"{len(pos)} image tokens but merged grid {grid}")
+    return {**EP.cells(rles, gts, grid), "position": torch.as_tensor(pos)}
+
+
 class EpisodeBatches(TAT.MicroBatches):
-    def __init__(self, entries, items, src, targets: dict[str, list], labelled: bool = False):
+    def __init__(self, entries, items, src, targets: dict[str, list], labelled: bool = False,
+                 image: bool = False):
         super().__init__(entries, items, src)
-        self.targets, self.labelled = targets, labelled
+        self.targets, self.labelled, self.image = targets, labelled, image
 
     def __getitem__(self, j: int) -> dict:
         mb = super().__getitem__(j)
-        for s in mb["samples"]:
+        for s, seq in zip(mb["samples"], mb["seqs"]):
             m = self.items[s["item"]]
             q = m.queries[s["query"]]
             s["cells"], s["targets"] = None, 0
@@ -135,14 +155,17 @@ class EpisodeBatches(TAT.MicroBatches):
             rles = S2T.read_nodes(m.nodes)["rles"]
             if len(gts) == 1:
                 TAA.check_target(m.key, q, TAA.M.iou(rles, gts)[:, 0])
-            s["cells"], s["targets"] = EP.cells(rles, gts), len(gts)
+            s["cells"], s["targets"] = episode_cells(rles, gts, self.src, seq, self.image), len(gts)
             if self.labelled:
                 s["labels"] = EP.pool_labels(rles, gts)
         return mb
 
 
-def to_device(cell: dict, device: str) -> dict:
-    return {k: v.to(device).float() for k, v in cell.items()}
+def to_device(cell: dict, device: str, out: TA.Output | None = None, b: int = 0, layer: int = 0) -> dict:
+    cell = {k: v.to(device) if v.dtype == torch.int64 else v.to(device).float() for k, v in cell.items()}
+    if "position" in cell:
+        cell["image"] = out.hidden[layer][b, cell["position"]].float()
+    return cell
 
 
 def episode_stats(ep: dict, targets: int) -> dict:
@@ -175,7 +198,7 @@ def episode_loss(policy, readout, out, mb: dict, layer: int, device: str, e: dic
             stats["unlabelled"] = stats.get("unlabelled", 0.0) + 1
             continue
         probe, states, _ = TAA.policy_inputs(readout, out, mb["seqs"][b], b, s["nodes"], layer, device)
-        cell = to_device(s["cells"], device)
+        cell = to_device(s["cells"], device, out, b, layer)
         if e["stage"] == "selector":
             loss, row = selector_loss(policy, probe, states, cell, s["labels"], s["targets"])
         elif e["stage"] == "A":
@@ -253,8 +276,8 @@ def val_episodes(model, readout, policy, src, metas, gts: dict, layer: int, devi
                     row.update(iou=ious.tolist(), first_iou=float(q.ious[i]), same_first=i == pick,
                                length=sizes.tolist(), removes=0)
                 else:
-                    ep = EP.rollout(policy, probe, states, to_device(EP.cells(m.rles, [gts[q.qid]]), device), cap,
-                                    "greedy")
+                    cell = episode_cells(m.rles, [gts[q.qid]], src, seqs[b], isinstance(policy, EP.RegionPolicy))
+                    ep = EP.rollout(policy, probe, states, to_device(cell, device, out, b, layer), cap, "greedy")
                     i = ep["actions"][0][0] if ep["actions"] else -1
                     row.update(iou=ep["iou"], first_iou=float(q.ious[i]) if i >= 0 else 0.0, same_first=i == pick,
                                length=len(ep["actions"]), removes=sum(r for _, r in ep["actions"]))
@@ -283,8 +306,9 @@ def load_policy_state(cfg: dict, e: dict, policy, model, extra, readout) -> str 
     if not runs:
         raise ProtocolError(f"no complete run of {e['init_stage']} to start stage B from")
     state = torch.load(runs[-1] / "best.pt", map_location="cpu", weights_only=False)
-    if state.get("policy") is None or state["meta"]["episode"]["geometry"] != e["geometry"]:
-        raise ProtocolError(f"{runs[-1]} holds no {e['geometry']} episode policy")
+    if state.get("policy") is None or state["meta"]["episode"]["geometry"] != e["geometry"] \
+            or is_region(state["meta"]["episode"]) != is_region(e):
+        raise ProtocolError(f"{runs[-1]} holds no {e['geometry']} episode policy of this scoring")
     LR.load_trainable(model, extra["sel_emb"], readout, state)
     policy.load_state_dict(state["policy"])
     return str(runs[-1])
@@ -303,7 +327,8 @@ def calibration_batches(policy, model, readout, loader, layer: int, device: str,
             for b, s in enumerate(mb["samples"]):
                 if s["cells"] is not None and s["targets"] > 0:
                     probe, states, _ = TAA.policy_inputs(readout, out, mb["seqs"][b], b, s["nodes"], layer, device)
-                    out_batches.append((probe.float().clone(), states.float().clone(), to_device(s["cells"], device)))
+                    out_batches.append((probe.float().clone(), states.float().clone(),
+                                        to_device(s["cells"], device, out, b, layer)))
     if not out_batches:
         raise ProtocolError("no training sample with a target to calibrate the episode policy on")
     return out_batches
@@ -340,8 +365,7 @@ def main() -> None:
     if e["stage"] == "selector":
         policy = EP.PoolSelector(readout.head(layer)).to(device)
     elif e["stage"] in EPISODE_STAGES:
-        policy = EP.EpisodePolicy(readout.head(layer), meta["d_model"], e["geometry"], int(e["hidden"]),
-                                  float(e["max_radius"]), bool(e["remove"])).to(device)
+        policy = EP.build_policy(e, readout.head(layer), meta["d_model"]).to(device)
         stage_a_run = load_policy_state(cfg, e, policy, model, extra, readout)
     model.train()
     readout.train()
@@ -379,8 +403,8 @@ def main() -> None:
     src = TAT.Source(cfg, False, manifest, mhash, processor, extra["sel_id"], text_labels, c["variant"], c["seed"])
     entries = S2T.plan(items, c, text_labels, world, rank)
     accum = c["batch_images"] // (world * c["micro_batch"])
-    loader = torch.utils.data.DataLoader(EpisodeBatches(entries, items, src, targets, e["stage"] == "selector"),
-                                         batch_size=None, shuffle=False,
+    batches = EpisodeBatches(entries, items, src, targets, e["stage"] == "selector", is_region(e))
+    loader = torch.utils.data.DataLoader(batches, batch_size=None, shuffle=False,
                                          num_workers=c["workers"], collate_fn=lambda x: x,
                                          prefetch_factor=4 if c["workers"] else None)
     calibration = None
@@ -480,7 +504,9 @@ def main() -> None:
             best = evaluate_and_save(step + 1, best)
     if rank == 0:
         write_json(run / "metrics.json", {
-            "label": "dev", "smoke": False, "deviation": deviations(e)[-1], "stage": e["stage"], "geometry": geometry,
+            "label": "dev", "smoke": False, "deviation": deviations(e)[-1], "stage": e["stage"],
+            "geometry": geometry,
+            "scoring": e.get("scoring", "point") if geometry else None,
             "remove": bool(e["remove"]), "init_run": str(init_run), "init_step": meta["step"],
             "stage_a_run": stage_a_run, "layer": layer, "best_step": best[1], "best_val_mean_iou": best[0],
             "best_checkpoint": "best.pt", "calibration": calibration,

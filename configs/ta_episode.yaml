@@ -4,6 +4,7 @@ include: ta_pool_soft_fam.yaml
 ta_episode:
   stage: A                  # A | B | control
   geometry: flat            # flat | lorentz
+  scoring: point            # point: moving query point (D54) | region: the pixels an edit changes (D57)
   remove: true              # false: the add-only arm
   cap: 8                    # most actions in an episode
   fit: squared              # stage A fit: squared (D54) | ce (D55)
